@@ -34,7 +34,6 @@
           class="theme-toggle"
           type="button"
           id="theme-toggle"
-          disabled
           title="Реализуем на лекции №9"
           aria-label="Переключить тему"
         >
@@ -214,31 +213,19 @@
               type="button"
               class="filter-button is-selected"
               data-category="all"
-              disabled
             >
               Все
             </button>
-            <button
-              type="button"
-              class="filter-button"
-              data-category="landing"
-              disabled
-            >
+            <button type="button" class="filter-button" data-category="landing">
               Лендинги
             </button>
-            <button
-              type="button"
-              class="filter-button"
-              data-category="app"
-              disabled
-            >
+            <button type="button" class="filter-button" data-category="app">
               Приложения
             </button>
             <button
               type="button"
               class="filter-button"
               data-category="portfolio"
-              disabled
             >
               Портфолио
             </button>
@@ -249,7 +236,6 @@
               id="project-search"
               type="search"
               placeholder="Поиск по названию (лекция №14)"
-              disabled
           /></label>
         </div>
         <div class="projects-grid" id="projects-list">
@@ -330,13 +316,13 @@
               <button
                 class="faq-question"
                 type="button"
-                aria-expanded="true"
-                disabled
+                aria-expanded="false"
+                aria-controls="faq-answer-1"
               >
                 Как развивается этот сайт? <span>＋</span>
               </button>
             </h3>
-            <div class="faq-answer">
+            <div class="faq-answer" id="faq-answer-1">
               <p>
                 На каждой лекции мы добавляем новую функциональность к одному
                 проекту.
@@ -348,13 +334,13 @@
               <button
                 class="faq-question"
                 type="button"
-                aria-expanded="true"
-                disabled
+                aria-expanded="false"
+                aria-controls="faq-answer-2"
               >
                 Нужно ли знать JavaScript заранее? <span>＋</span>
               </button>
             </h3>
-            <div class="faq-answer">
+            <div class="faq-answer" id="faq-answer-2">
               <p>
                 Нет. Начинаем с основ и постепенно переходим к интерактивности.
               </p>
@@ -365,13 +351,13 @@
               <button
                 class="faq-question"
                 type="button"
-                aria-expanded="true"
-                disabled
+                aria-expanded="false"
+                aria-controls="faq-answer-3"
               >
                 Можно ли посмотреть проекты? <span>＋</span>
               </button>
             </h3>
-            <div class="faq-answer">
+            <div class="faq-answer" id="faq-answer-3">
               <p>Да, примеры находятся в разделе «Портфолио».</p>
             </div>
           </div>
@@ -410,7 +396,6 @@
                 type="button"
                 id="prev-review"
                 aria-label="Предыдущий отзыв"
-                disabled
               >
                 ←
               </button>
@@ -418,7 +403,6 @@
                 type="button"
                 id="next-review"
                 aria-label="Следующий отзыв"
-                disabled
               >
                 →
               </button>
@@ -439,17 +423,11 @@
           <div class="greeting-input">
             <label for="visitor-name">Как вас зовут?</label>
             <div>
-              <input
-                id="visitor-name"
-                type="text"
-                placeholder="Введите имя"
-                disabled
-              />
+              <input id="visitor-name" type="text" placeholder="Введите имя" />
               <button
                 type="button"
                 id="greet-button"
                 class="button button-primary"
-                disabled
               >
                 Поздороваться ↗
               </button>
@@ -523,7 +501,6 @@
             <button
               class="button button-primary"
               type="submit"
-              disabled
               title="Активируем на лекции №10"
             >
               Отправить сообщение ↗

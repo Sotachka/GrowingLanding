@@ -147,20 +147,20 @@ developer.services = [
    ========================================== */
 
 // Задание 01: Function Declaration: sayHello()
-
 function SayHello() {
   console.log("Привет, Growing Landing!");
 }
 SayHello();
 SayHello();
-// // Задание 02: Параметр и аргумент: greet(name)
+
+// Задание 02: Параметр и аргумент: greet(name)
 function greet(name) {
   console.log(`Привет, ${name}`);
 }
-
 greet("Айзирек");
 greet("Нуриддин");
-// // Задание 03: Несколько параметров: calculateTotal()
+
+// Задание 03: Несколько параметров: calculateTotal()
 function calculateTotal(price, quantity) {
   return price * quantity;
 }
@@ -192,7 +192,6 @@ function getDeveloperInfo() {
   return info;
 }
 console.log(getDeveloperInfo());
-// console.log(info); // ReferenceError, локальная переменная недоступна снаружи
 
 // Задание 07: Function Expression: getProjectCount
 const getProjectCount = function () {
@@ -200,10 +199,7 @@ const getProjectCount = function () {
 };
 console.log(getProjectCount());
 
-// // Задание 08: Arrow Function: getExperience
-// const getExperience = () => developer.monthsLearning;
-// console.log(getExperience());
-
+// Задание 08: Arrow Function: getExperience
 const getExperience = () => developer.monthsLearning;
 console.log(getExperience());
 
@@ -217,7 +213,7 @@ const second = function () {
 const third = () => "JavaScript";
 console.log(first(), second(), third());
 
-// // Задание 10: showSkills(skills): массив как аргумент
+// Задание 10: showSkills(skills): массив как аргумент
 function showSkills(skills) {
   for (let i = 0; i < skills.length; i++) {
     console.log(skills[i]);
@@ -225,17 +221,15 @@ function showSkills(skills) {
 }
 showSkills(developer.skills);
 
-// // Задание 11: createSkillTag(skill): один HTML-элемент
-//
-
+// Задание 11: createSkillTag(skill): один HTML-элемент
 function CreateSkillTag(skill) {
   const span = document.createElement("span");
   span.classList.add("skill");
   span.textContent = skill;
   return span;
 }
-// // Задание 12: renderSkills(skills): вывод навыков с replaceChildren()
 
+// Задание 12: renderSkills(skills): вывод навыков с replaceChildren()
 function RenderSkills(skills) {
   const skillsList = document.querySelector("#skills-list");
   skillsList.replaceChildren();
@@ -244,8 +238,8 @@ function RenderSkills(skills) {
   }
 }
 RenderSkills(developer.skills);
-// Задание 13: createServiceCard(service, index)
 
+// Задание 13: createServiceCard(service, index)
 function createServiceCard(service, index) {
   const article = document.createElement("article");
   article.classList.add("service-card");
@@ -276,8 +270,8 @@ function createServiceCard(service, index) {
 
   return article;
 }
-// // Задание 14: renderServices(services): список карточек с replaceChildren()
 
+// Задание 14: renderServices(services): список карточек с replaceChildren()
 function renderServices(services) {
   const servicesList = document.querySelector("#services-list");
   servicesList.replaceChildren();
@@ -287,8 +281,7 @@ function renderServices(services) {
   }
 }
 
-// // Задание 15: Добавление четвёртой услуги и проверка рендеринга
-
+// Задание 15: Добавление четвёртой услуги и проверка рендеринга
 if (developer.services.length === 3) {
   developer.services.push({
     icon: "⚙",
@@ -300,5 +293,136 @@ if (developer.services.length === 3) {
 renderServices(developer.services);
 
 /* ==========================================
-   ЛАБОРАТОРНАЯ РАБОТА №9 События и интерактивность в JavaScript
+   ЛАБОРАТОРНАЯ РАБОТА №11 События и интерактивность в JavaScript
    ========================================== */
+
+// 02. Находим кнопку темы
+const themeButton = document.querySelector(".theme-toggle");
+console.log(themeButton);
+
+// 03. Реакция на click
+themeButton.addEventListener("click", (event) => {
+  console.log(event.type, event.target);
+});
+
+// 04. Переключаем тему
+const body = document.querySelector("body");
+themeButton.addEventListener("click", () => {
+  document.body.classList.toggle("dark");
+
+  // 05. Иконка и aria-атрибуты
+  if (body.classList.contains("dark") === false) {
+    themeButton.textContent = "☾";
+    themeButton.setAttribute("aria-pressed", "false");
+    themeButton.setAttribute("aria-label", "Включить темную тему.");
+  } else if (body.classList.contains("dark") === true) {
+    themeButton.textContent = "☀";
+    themeButton.setAttribute("aria-pressed", "true");
+    themeButton.setAttribute("aria-label", "Отключить темную тему.");
+  }
+});
+
+// 06. Исследуем FAQ
+const faqQuestions = document.querySelectorAll(".faq-question");
+const faqItems = document.querySelectorAll(".faq-item");
+console.log("Количество вопросов FAQ:", faqQuestions.length);
+
+for (const questionBtn of faqQuestions) {
+  console.log(questionBtn.textContent.trim());
+}
+
+// 07-10. Логика FAQ-аккордеона (открытие/закрытие, один активный пункт, значки + / − и aria-expanded)
+for (const button of faqQuestions) {
+  button.addEventListener("click", () => {
+    const currentItem = button.closest(".faq-item");
+    const isAlreadyOpen = currentItem.classList.contains("active");
+
+    // 09. Закрываем все пункты перед переключением
+    for (const item of faqItems) {
+      item.classList.remove("active");
+      const btn = item.querySelector(".faq-question");
+      const icon = btn.querySelector("span");
+      btn.setAttribute("aria-expanded", "false");
+      icon.textContent = "＋";
+    }
+
+    // 08 и 10. Если текущий пункт был закрыт — открываем его и обновляем знак и aria-expanded
+    if (!isAlreadyOpen) {
+      currentItem.classList.add("active");
+      button.setAttribute("aria-expanded", "true");
+      button.querySelector("span").textContent = "−";
+    }
+  });
+}
+
+// 11. Массив отзывов
+const reviews = [
+  {
+    text: "«Аккуратный адаптивный сайт и приятный интерфейс. Отличная учебная работа!»",
+    author: "Алина М.",
+    role: "Учебный отзыв (вымышленный)",
+    initials: "АМ",
+    rating: 5,
+  },
+  {
+    text: "«Чистая структура кода, удобная навигация и приятная тёмная тема без лишних перегрузок.»",
+    author: "Тимур К.",
+    role: "Учебный отзыв (вымышленный)",
+    initials: "ТК",
+    rating: 5,
+  },
+  {
+    text: "«Хорошая работа с DOM и событиями: аккордеон и переключатели реагируют мгновенно.»",
+    author: "Данияр С.",
+    role: "Учебный отзыв (вымышленный)",
+    initials: "ДС",
+    rating: 4,
+  },
+];
+
+let currentIndex = 0;
+console.log(reviews[currentIndex]);
+
+// 12. Функция renderSlide()
+const reviewTextEl = document.querySelector("#review-text");
+const reviewAuthorEl = document.querySelector("#review-author");
+const reviewRoleEl = document.querySelector("#review-role");
+const reviewAvatarEl = document.querySelector(".review-avatar");
+const reviewStarsEl = document.querySelector(".review-stars");
+const reviewCounterEl = document.querySelector("#review-counter");
+
+function renderSlide() {
+  const review = reviews[currentIndex];
+
+  reviewTextEl.textContent = review.text;
+  reviewAuthorEl.textContent = review.author;
+  reviewRoleEl.textContent = review.role;
+  reviewAvatarEl.textContent = review.initials;
+  reviewStarsEl.textContent =
+    "★".repeat(review.rating) + "☆".repeat(5 - review.rating);
+
+  const currentNumber = String(currentIndex + 1).padStart(2, "0");
+  const totalNumber = String(reviews.length).padStart(2, "0");
+  reviewCounterEl.textContent = `${currentNumber} / ${totalNumber}`;
+}
+
+// 13. Функция nextSlide()
+function nextSlide() {
+  currentIndex = (currentIndex + 1) % reviews.length;
+  renderSlide();
+}
+
+// 14. Функция prevSlide()
+function prevSlide() {
+  currentIndex = (currentIndex - 1 + reviews.length) % reviews.length;
+  renderSlide();
+}
+
+// 15. Подключение кнопок слайдера и первичный рендер
+const prevReviewButton = document.querySelector("#prev-review");
+const nextReviewButton = document.querySelector("#next-review");
+
+prevReviewButton.addEventListener("click", prevSlide);
+nextReviewButton.addEventListener("click", nextSlide);
+
+renderSlide();
