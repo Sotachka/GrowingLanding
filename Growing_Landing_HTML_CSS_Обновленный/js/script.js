@@ -426,3 +426,7 @@ prevReviewButton.addEventListener("click", prevSlide);
 nextReviewButton.addEventListener("click", nextSlide);
 
 renderSlide();
+
+console.log(document.querySelector("bebebe"));
+console.log(document.querySelectorAll("bebe"));
+querySelectorAll("");
