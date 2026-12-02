@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Лабораторная работа №7 — Обо мне (Growing Landing)"
+    />
+    <title>Обо мне — Growing Landing</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <script src="js/about.js" defer></script>
+  </head>
+  <body>
+    <header class="header" id="top">
+      <div class="container header-inner">
+        <a class="brand" href="index.html"
+          ><span class="brand-mark">G</span> grow<span class="brand-dot">.</span
+          >dev</a
+        >
+        <nav class="nav" aria-label="Навигация">
+          <a href="index.html">На главную</a>
+          <a href="#level-section">Уровень</a>
+          <a href="#access-section">Доступ</a>
+          <a href="#category-section">Категории</a>
+          <a href="#summary-section">Итог</a>
+        </nav>
+        <a class="header-cta" href="index.html">← На главную</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="section container" id="level-section">
+        <div class="section-heading">
+          <div>
+            <p class="section-label">Задание №1 / Уровень</p>
+            <h2>Мой уровень <em>разработчика.</em></h2>
+          </div>
+          <p class="section-intro">
+            Определение грейда, статуса совершеннолетия и готовности к позиции
+            Junior через условия if...else.
+          </p>
+        </div>
+
+        <div class="about-logic-card card-level">
+          <div class="logic-grid">
+            <div class="logic-item">
+              <span>Уровень</span>
+              <strong id="dev-level">—</strong>
+            </div>
+            <div class="logic-item">
+              <span>Возрастной статус</span>
+              <strong id="dev-adult-status">—</strong>
+            </div>
+            <div class="logic-item">
+              <span>Статус Junior</span>
+              <strong id="dev-junior-status">—</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-soft" id="access-section">
+        <div class="container">
+          <div class="section-heading">
+            <div>
+              <p class="section-label">Задание №2 / Доступ и скидки</p>
+              <h2>Доступ и стоимость <em>услуг.</em></h2>
+            </div>
+            <p class="section-intro">
+              Проверка прав доступа с логическими операторами &amp;&amp;, ||, !
+              и расчёт персональной скидки.
+            </p>
+          </div>
+
+          <div class="about-logic-card card-access">
+            <p class="access-banner" id="access-message">—</p>
+            <div class="logic-grid logic-grid-4">
+              <div class="logic-item">
+                <span>Исходная цена</span>
+                <strong id="base-price-out">—</strong>
+              </div>
+              <div class="logic-item">
+                <span>Процент скидки</span>
+                <strong id="discount-percent-out">—</strong>
+              </div>
+              <div class="logic-item">
+                <span>Сумма скидки</span>
+                <strong id="discount-amount-out">—</strong>
+              </div>
+              <div class="logic-item">
+                <span>Итоговая стоимость</span>
+                <strong id="final-price-out">—</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section container" id="category-section">
+        <div class="section-heading">
+          <div>
+            <p class="section-label">Задание №3 / Switch</p>
+            <h2>Выбор категории <em>проекта.</em></h2>
+          </div>
+          <p class="section-intro">
+            Для проверки других вариантов поменяйте атрибут selected у option в
+            HTML и обновите страницу.
+          </p>
+        </div>
+
+        <div class="about-logic-card card-category">
+          <div
+            class="select-field"
+            style="max-width: 22rem; margin-bottom: 1.5rem"
+          >
+            <label for="projectType">Выберите категорию проекта:</label>
+            <select id="projectType">
+              <option value="web">Веб-сайт</option>
+              <option value="mobile">Мобильное приложение</option>
+              <option value="game" selected>Игра</option>
+              <option value="design">UX/UI дизайн</option>
+              <option value="other">Другое</option>
+            </select>
+          </div>
+
+          <div class="logic-grid">
+            <div class="logic-item">
+              <span>Категория</span>
+              <strong id="cat-title">—</strong>
+            </div>
+            <div class="logic-item">
+              <span>Описание</span>
+              <strong id="cat-description">—</strong>
+            </div>
+            <div class="logic-item">
+              <span>Пример проекта</span>
+              <strong id="cat-example">—</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-soft" id="summary-section">
+        <div class="container">
+          <div class="section-heading">
+            <div>
+              <p class="section-label">Задание №4 / Сводка</p>
+              <h2>Итоговая карточка <em>разработчика.</em></h2>
+            </div>
+            <p class="section-intro">
+              Объединённые данные из заданий №1–3 и статус текущего проекта
+              через тернарный оператор.
+            </p>
+          </div>
+
+          <div class="summary-card">
+            <div class="summary-header">
+              <div>
+                <h3 id="sum-name">—</h3>
+                <p id="sum-age-info">—</p>
+              </div>
+              <span class="project-badge" id="sum-project-status">—</span>
+            </div>
+
+            <div class="summary-grid">
+              <div class="summary-box">
+                <h4>Опыт и грейд</h4>
+                <p>Проектов: <strong id="sum-projects">—</strong></p>
+                <p>Уровень: <strong id="sum-level">—</strong></p>
+                <p>Опыт: <strong id="sum-experience">—</strong></p>
+                <p>Junior: <strong id="sum-junior">—</strong></p>
+              </div>
+
+              <div class="summary-box">
+                <h4>Выбранное направление</h4>
+                <p>Категория: <strong id="sum-cat-title">—</strong></p>
+                <p>Описание: <strong id="sum-cat-desc">—</strong></p>
+                <p>Пример: <strong id="sum-cat-example">—</strong></p>
+              </div>
+
+              <div class="summary-box">
+                <h4>Доступ и расчёт</h4>
+                <p>Статус доступа: <strong id="sum-access">—</strong></p>
+                <p>Исходная цена: <strong id="sum-base-price">—</strong></p>
+                <p>Скидка: <strong id="sum-discount">—</strong></p>
+                <p>Итого к оплате: <strong id="sum-final-price">—</strong></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <a class="brand" href="index.html"
+          ><span class="brand-mark">G</span> grow<span class="brand-dot">.</span
+          >dev</a
+        >
+        <span>Лабораторная работа №7 · Growing Landing</span>
+        <a href="#top">Наверх ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

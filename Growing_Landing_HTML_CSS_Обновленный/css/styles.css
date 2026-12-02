@@ -1422,3 +1422,317 @@ body.dark .visual-orbit {
 .faq-item.active .faq-answer {
   display: block;
 }
+
+/* ==========================================
+   ПОРТФОЛИО И ФИЛЬТРЫ (Лабораторная работа №12)
+   ========================================== */
+
+.hidden {
+  display: none !important;
+}
+
+.category {
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--muted);
+  border-radius: 10rem;
+  padding: 0.7rem 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.category.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.portfolio-selects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+.select-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.select-field select {
+  min-width: 12.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.7rem;
+  padding: 0.75rem 0.95rem;
+  background: #fafaff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.projects-count {
+  margin: 0 0 1.25rem;
+}
+
+.project-card {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.project-image {
+  width: 100%;
+  height: 14rem;
+  object-fit: cover;
+  display: block;
+  background: var(--lavender);
+}
+
+.project-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  flex: 1;
+}
+
+.project-body h3 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.project-body p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+.project-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: auto;
+}
+
+.project-tag {
+  border: 1px solid #ded7ff;
+  background: #f6f3ff;
+  color: #6553aa;
+  padding: 0.3rem 0.7rem;
+  border-radius: 2rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.project-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.project-rating {
+  color: #e8a23b;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  background: var(--soft);
+}
+
+.empty-state p {
+  margin: 0 0 0.4rem;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.empty-state span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.projects-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 2rem;
+}
+
+/* Тёмная тема для ЛР №12 */
+body.dark .category:not(.active),
+body.dark .select-field select,
+body.dark .empty-state {
+  background: #1e1e32;
+  border-color: var(--border);
+  color: var(--ink);
+}
+
+body.dark .project-tag {
+  background: #25253e;
+  border-color: var(--border);
+  color: #c7b7ff;
+}
+
+@media (max-width: 34rem) {
+  .category {
+    font-size: 0.78rem;
+    padding: 0.6rem 0.75rem;
+  }
+
+  .portfolio-selects,
+  .select-field,
+  .select-field select {
+    width: 100%;
+  }
+}
+
+/* ==========================================
+   СТРАНИЦА ABOUT.HTML (Лабораторная работа №7)
+   ========================================== */
+
+.about-logic-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2rem;
+  background: #fff;
+}
+
+.card-level {
+  border-left: 5px solid var(--accent);
+}
+
+.card-access {
+  border-left: 5px solid #51cba2;
+}
+
+.card-category {
+  border-left: 5px solid #e8a23b;
+}
+
+.access-banner {
+  margin: 0 0 1.25rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 0.75rem;
+  background: var(--lavender);
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.logic-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.logic-grid-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.logic-item {
+  padding: 1.2rem;
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  background: var(--soft);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.logic-item span {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.logic-item strong {
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+
+.summary-card {
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 2.2rem;
+  background: #fff;
+}
+
+.summary-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-bottom: 1.5rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.summary-header h3 {
+  margin: 0 0 0.3rem;
+  font-size: 1.5rem;
+}
+
+.summary-header p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.project-badge {
+  padding: 0.55rem 1rem;
+  border-radius: 10rem;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.summary-box {
+  padding: 1.35rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--soft);
+}
+
+.summary-box h4 {
+  margin: 0 0 0.85rem;
+  color: var(--accent);
+  font-size: 0.95rem;
+}
+
+.summary-box p {
+  margin: 0.45rem 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.summary-box strong {
+  color: var(--ink);
+}
+
+@media (max-width: 48rem) {
+  .logic-grid,
+  .logic-grid-4,
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+}

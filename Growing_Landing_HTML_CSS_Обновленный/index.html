@@ -193,7 +193,7 @@
         </div>
       </section>
 
-      <section class="section container" id="projects">
+      <!-- <section class="section container" id="projects">
         <div class="section-heading">
           <div>
             <p class="section-label">03 / Портфолио</p>
@@ -269,8 +269,80 @@
         <p class="projects-count" id="projects-count">
           Пока показаны 2 учебных проекта
         </p>
-      </section>
+      </section> -->
+      <section class="section container" id="projects">
+        <div class="section-heading">
+          <div>
+            <p class="section-label">03 / Портфолио</p>
+            <h2>Избранные <em>проекты.</em></h2>
+          </div>
+          <p class="section-intro">
+            Фильтруйте проекты по категориям и технологиям, сортируйте по
+            названию, рейтингу или году.
+          </p>
+        </div>
 
+        <div
+          class="portfolio-controls"
+          aria-label="Инструменты фильтрации и сортировки"
+        >
+          <div class="portfolio-filters" id="project-filters">
+            <button type="button" class="category active" data-category="all">
+              Все
+            </button>
+            <button type="button" class="category" data-category="landing">
+              Лендинги
+            </button>
+            <button type="button" class="category" data-category="shop">
+              Магазины
+            </button>
+            <button type="button" class="category" data-category="app">
+              Приложения
+            </button>
+          </div>
+
+          <div class="portfolio-selects">
+            <label class="select-field" for="tech">
+              <span>Технология</span>
+              <select id="tech">
+                <option value="all">Все технологии</option>
+                <option value="HTML">HTML</option>
+                <option value="CSS">CSS</option>
+                <option value="JavaScript">JavaScript</option>
+                <option value="React">React</option>
+              </select>
+            </label>
+
+            <label class="select-field" for="sort">
+              <span>Сортировка</span>
+              <select id="sort">
+                <option value="default">По умолчанию</option>
+                <option value="title-asc">Название A–Z</option>
+                <option value="title-desc">Название Z–A</option>
+                <option value="rating-desc">Рейтинг (по убыванию)</option>
+                <option value="year-desc">Год (сначала новые)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <p class="projects-count" id="count">
+          Найдено 0 из 0 проектов · показано 0
+        </p>
+
+        <div class="projects-grid" id="projects-list"></div>
+
+        <div class="empty-state hidden" id="empty-state">
+          <p>По выбранным фильтрам проектов не найдено.</p>
+          <span>Попробуйте выбрать другую категорию или технологию.</span>
+        </div>
+
+        <div class="projects-more">
+          <button type="button" class="button button-outline" id="show-more">
+            Показать ещё
+          </button>
+        </div>
+      </section>
       <section class="section section-soft" id="statistics">
         <div class="container">
           <div class="section-heading">
