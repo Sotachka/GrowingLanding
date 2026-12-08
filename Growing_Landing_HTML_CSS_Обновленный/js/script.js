@@ -760,3 +760,15 @@ showMoreButton.addEventListener("click", showMore);
 
 // Начальный рендер при загрузке страницы
 updateProjects();
+
+//====================================================
+//ЛАБА 13
+//====================================================
+
+const clearButton = document.querySelector("#search-clear");
+const searchLabel = document.querySelector("#project-search");
+clearButton.addEventListener("click", () => {
+  searchLabel.value = "";
+  limit = 4;
+  updateProjects();
+});
