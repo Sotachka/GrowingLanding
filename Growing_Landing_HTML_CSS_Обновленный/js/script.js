@@ -799,10 +799,190 @@ clearButton.addEventListener("click", () => {
 // Задания 06–07: один обработчик формы, без перехода на другую страницу.
 const contactForm = document.querySelector("#contact-form");
 const formFeedback = document.querySelector("#form-feedback");
+const nameInput = document.querySelector("#contact-name");
+const emailInput = document.querySelector("#contact-email");
+const phoneInput = document.querySelector("#contact-phone");
+const serviceInput = document.querySelector("#contact-service");
+const messageInput = document.querySelector("#contact-message");
+const agreementInput = document.querySelector("#contact-agreement");
+const messageCount = document.querySelector("#message-count");
+const nameError = document.querySelector("#name-error");
+const emailError = document.querySelector("#email-error");
+const phoneError = document.querySelector("#phone-error");
+const serviceError = document.querySelector("#service-error");
+const messageError = document.querySelector("#message-error");
+const agreementError = document.querySelector("#agreement-error");
+
+const nameRe = /^[\p{L}]+(?:[ -][\p{L}]+)*$/u;
+const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const phoneRe = /^\+996\d{9}$/;
+
+// Задания 08–10, 12: каждая проверка показывает ошибку и возвращает boolean.
+function showResult(input, error, message) {
+  error.textContent = message;
+  input.classList.toggle("invalid", message !== "");
+  input.classList.toggle("valid", message === "");
+  input.setAttribute("aria-invalid", String(message !== ""));
+  return message === "";
+}
+
+function validateName() {
+  const name = nameInput.value.trim();
+  const valid = name.length >= 2 && name.length <= 50 && nameRe.test(name);
+  return showResult(nameInput, nameError, valid ? "" :
+    "Введите имя от 2 до 50 букв. Между словами допустимы пробел или дефис.");
+}
+
+function validateEmail() {
+  const valid = emailRe.test(emailInput.value.trim());
+  return showResult(emailInput, emailError, valid ? "" : "Введите корректный email.");
+}
+
+function validatePhone() {
+  const phone = phoneInput.value.trim().replace(/[\s()-]/g, "");
+  return showResult(phoneInput, phoneError, phoneRe.test(phone) ? "" :
+    "Введите номер Кыргызстана: +996 и ровно 9 цифр.");
+}
+
+function validateService() {
+  return showResult(serviceInput, serviceError,
+    serviceInput.value !== "" ? "" : "Выберите услугу.");
+}
+
+function validateMessage() {
+  const length = messageInput.value.trim().length;
+  return showResult(messageInput, messageError,
+    length >= 10 && length <= 500 ? "" : "Введите сообщение от 10 до 500 символов.");
+}
+
+function validateAgreement() {
+  return showResult(agreementInput, agreementError,
+    agreementInput.checked ? "" : "Подтвердите согласие на локальную обработку тестовых данных.");
+}
+
+function updateMessageCount() {
+  messageCount.textContent = `${messageInput.value.length} / 500`;
+}
+messageInput.addEventListener("input", updateMessageCount);
+updateMessageCount();
+
+// Задание 11: форматируем национальную часть и сохраняем положение каретки.
+function formatNationalPhone(digits) {
+  let result = digits ? `+996 (${digits.slice(0, 3)}` : "";
+  if (digits.length > 3) result += `) ${digits.slice(3, 6)}`;
+  if (digits.length > 6) result += `-${digits.slice(6, 9)}`;
+  return result;
+}
+
+function setPhoneDigits(digits, digitsBeforeCaret) {
+  phoneInput.value = formatNationalPhone(digits);
+  let position = digits ? 6 : 0;
+  let count = 0;
+  while (position < phoneInput.value.length && count < digitsBeforeCaret) {
+    if (/\d/.test(phoneInput.value[position])) count += 1;
+    position += 1;
+  }
+  phoneInput.setSelectionRange(position, position);
+}
+
+phoneInput.addEventListener("input", () => {
+  const raw = phoneInput.value;
+  const caret = phoneInput.selectionStart ?? raw.length;
+  const digitsBeforeCaret = raw.slice(0, caret).replace(/\D/g, "").length;
+  const digits = raw.replace(/\D/g, "");
+  const international = raw.trim().startsWith("+");
+
+  // Чужой или ещё не дописанный код страны не подменяем на +996.
+  if (international && !raw.trim().startsWith("+996")) {
+    phoneInput.value = `+${digits}`;
+    const position = Math.min(digitsBeforeCaret + 1, phoneInput.value.length);
+    phoneInput.setSelectionRange(position, position);
+    return;
+  }
+
+  const nationalDigits = (international ? digits.slice(3) : digits).slice(0, 9);
+  setPhoneDigits(nationalDigits, Math.max(0, digitsBeforeCaret - (international ? 3 : 0)));
+});
+
+// Удаление на скобках/пробеле/дефисе удаляет ближайшую цифру, а не застревает.
+phoneInput.addEventListener("beforeinput", (event) => {
+  const backward = event.inputType === "deleteContentBackward";
+  const forward = event.inputType === "deleteContentForward";
+  const caret = phoneInput.selectionStart;
+  if (!(backward || forward) || !phoneInput.value.startsWith("+996 (") ||
+      caret !== phoneInput.selectionEnd) return;
+
+  const nationalPositions = [];
+  for (let index = 6; index < phoneInput.value.length; index += 1) {
+    if (/\d/.test(phoneInput.value[index])) nationalPositions.push(index);
+  }
+  let removeIndex = -1;
+  if (backward) {
+    nationalPositions.forEach((position, index) => {
+      if (position < caret) removeIndex = index;
+    });
+    if (removeIndex === -1 && caret <= 6) removeIndex = 0;
+  } else {
+    removeIndex = nationalPositions.findIndex((position) => position >= caret);
+  }
+  if (removeIndex === -1) return;
+
+  event.preventDefault();
+  const digits = phoneInput.value.replace(/\D/g, "").slice(3);
+  const remaining = digits.slice(0, removeIndex) + digits.slice(removeIndex + 1);
+  setPhoneDigits(remaining, removeIndex);
+  phoneInput.dispatchEvent(new Event("input", { bubbles: true }));
+});
+
+const formFields = [
+  { input: nameInput, error: nameError, validate: validateName },
+  { input: emailInput, error: emailError, validate: validateEmail },
+  { input: phoneInput, error: phoneError, validate: validatePhone },
+  { input: serviceInput, error: serviceError, validate: validateService },
+  { input: messageInput, error: messageError, validate: validateMessage },
+  { input: agreementInput, error: agreementError, validate: validateAgreement },
+];
+
+formFields.forEach(({ input, validate }) => {
+  input.addEventListener("blur", validate);
+  const eventType = input === serviceInput || input === agreementInput ? "change" : "input";
+  input.addEventListener(eventType, () => {
+    formFeedback.textContent = "";
+    formFeedback.classList.remove("success");
+    if (input.classList.contains("invalid") || input.classList.contains("valid")) validate();
+  });
+});
 
 contactForm.addEventListener("submit", (event) => {
   event.preventDefault();
+
+  // Все проверки вызываются отдельно: видны сразу все шесть ошибок.
+  const nameValid = validateName();
+  const emailValid = validateEmail();
+  const phoneValid = validatePhone();
+  const serviceValid = validateService();
+  const messageValid = validateMessage();
+  const agreementValid = validateAgreement();
+  if (!(nameValid && emailValid && phoneValid && serviceValid && messageValid && agreementValid)) {
+    formFeedback.classList.remove("success");
+    formFeedback.textContent = "Проверьте отмеченные поля. Введённые данные сохранены в форме.";
+    contactForm.querySelector(".invalid").focus();
+    return;
+  }
+
   const data = Object.fromEntries(new FormData(contactForm));
+  data.name = data.name.trim();
+  data.email = data.email.trim();
+  data.phone = data.phone.trim().replace(/[\s()-]/g, "");
+  data.message = data.message.trim();
   console.log("Данные учебной формы:", data);
-  formFeedback.textContent = "Данные собраны локально. Отправка на сервер не выполняется.";
+  contactForm.reset();
+  formFields.forEach(({ input, error }) => {
+    input.classList.remove("valid", "invalid");
+    input.removeAttribute("aria-invalid");
+    error.textContent = "";
+  });
+  updateMessageCount();
+  formFeedback.classList.add("success");
+  formFeedback.textContent = `${data.name}, спасибо! Заявка обработана локально. Данные на сервер не отправлялись.`;
 });
