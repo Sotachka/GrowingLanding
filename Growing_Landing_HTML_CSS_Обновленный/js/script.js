@@ -795,3 +795,14 @@ clearButton.addEventListener("click", () => {
   updateProjects();
   searchInput.focus();
 });
+
+// Задания 06–07: один обработчик формы, без перехода на другую страницу.
+const contactForm = document.querySelector("#contact-form");
+const formFeedback = document.querySelector("#form-feedback");
+
+contactForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const data = Object.fromEntries(new FormData(contactForm));
+  console.log("Данные учебной формы:", data);
+  formFeedback.textContent = "Данные собраны локально. Отправка на сервер не выполняется.";
+});
