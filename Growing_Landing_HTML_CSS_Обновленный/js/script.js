@@ -293,7 +293,7 @@ if (developer.services.length === 3) {
 renderServices(developer.services);
 
 /* ==========================================
-   ЛАБОРАТОРНАЯ РАБОТА №11 События и интерактивность в JavaScript
+   ЛАБОРАТОРНАЯ РАБОТА №11 (События и интерактивность)
    ========================================== */
 
 // 02. Находим кнопку темы
@@ -331,13 +331,12 @@ for (const questionBtn of faqQuestions) {
   console.log(questionBtn.textContent.trim());
 }
 
-// 07-10. Логика FAQ-аккордеона (открытие/закрытие, один активный пункт, значки + / − и aria-expanded)
+// 07-10. Логика FAQ-аккордеона
 for (const button of faqQuestions) {
   button.addEventListener("click", () => {
     const currentItem = button.closest(".faq-item");
     const isAlreadyOpen = currentItem.classList.contains("active");
 
-    // 09. Закрываем все пункты перед переключением
     for (const item of faqItems) {
       item.classList.remove("active");
       const btn = item.querySelector(".faq-question");
@@ -346,7 +345,6 @@ for (const button of faqQuestions) {
       icon.textContent = "＋";
     }
 
-    // 08 и 10. Если текущий пункт был закрыт — открываем его и обновляем знак и aria-expanded
     if (!isAlreadyOpen) {
       currentItem.classList.add("active");
       button.setAttribute("aria-expanded", "true");
@@ -427,6 +425,338 @@ nextReviewButton.addEventListener("click", nextSlide);
 
 renderSlide();
 
-console.log(document.querySelector("bebebe"));
-console.log(document.querySelectorAll("bebe"));
-querySelectorAll("");
+/* ==========================================
+   ЛАБОРАТОРНАЯ РАБОТА №12 (Методы массивов и портфолио)
+   ========================================== */
+
+// Задание 01: Массив проектов (12 объектов: 4 landing, 4 shop, 4 app; React не добавлен в landing для проверки Empty State)
+const projects = [
+  {
+    id: 1,
+    title: "Creative Studio",
+    description:
+      "Адаптивный лендинг дизайн-студии с плавной сеткой и акцентами.",
+    category: "landing",
+    technologies: ["HTML", "CSS"],
+    rating: 5,
+    year: 2024,
+    image: "images/project-01.jpg",
+  },
+  {
+    id: 2,
+    title: "Eco Coffee House",
+    description: "Промо-страница кофейни с интерактивным меню и расписанием.",
+    category: "landing",
+    technologies: ["HTML", "CSS", "JavaScript"],
+    rating: 4,
+    year: 2025,
+    image: "images/project-02.jpg",
+  },
+  {
+    id: 3,
+    title: "Bishkek Run Club",
+    description:
+      "Лендинг бегового сообщества с расписанием стартов и маршрутами.",
+    category: "landing",
+    technologies: ["HTML", "CSS"],
+    rating: 4,
+    year: 2024,
+    image: "images/project-03.jpg",
+  },
+  {
+    id: 4,
+    title: "Nova Architecture",
+    description: "Минималистичная презентация архитектурного бюро.",
+    category: "landing",
+    technologies: ["HTML", "CSS", "JavaScript"],
+    rating: 5,
+    year: 2026,
+    image: "images/project-04.jpg",
+  },
+  {
+    id: 5,
+    title: "Urban Sneakers",
+    description:
+      "Интернет-магазин кроссовок с фильтрацией размеров и корзиной.",
+    category: "shop",
+    technologies: ["HTML", "CSS", "JavaScript"],
+    rating: 5,
+    year: 2025,
+    image: "images/project-05.jpg",
+  },
+  {
+    id: 6,
+    title: "KeyCraft Store",
+    description: "Магазин кастомных механических клавиатур и свитчей.",
+    category: "shop",
+    technologies: ["HTML", "CSS", "JavaScript"],
+    rating: 5,
+    year: 2026,
+    image: "images/project-06.jpg",
+  },
+  {
+    id: 7,
+    title: "Nomad Gear",
+    description: "Каталог туристического снаряжения для горных походов.",
+    category: "shop",
+    technologies: ["HTML", "CSS"],
+    rating: 3,
+    year: 2023,
+    image: "images/project-07.jpg",
+  },
+  {
+    id: 8,
+    title: "BookShelf Market",
+    description: "Онлайн-витрина технической литературы с подборками.",
+    category: "shop",
+    technologies: ["HTML", "CSS"],
+    rating: 4,
+    year: 2025,
+    image: "images/project-08.jpg",
+  },
+  {
+    id: 9,
+    title: "TaskFlow Board",
+    description: "Канбан-доска для командной разработки и трекинга задач.",
+    category: "app",
+    technologies: ["HTML", "CSS", "JavaScript"],
+    rating: 5,
+    year: 2026,
+    image: "images/project-09.jpg",
+  },
+  {
+    id: 10,
+    title: "Weather Pulse",
+    description: "Веб-приложение прогноза погоды по городам с графиками.",
+    category: "app",
+    technologies: ["HTML", "CSS", "JavaScript"],
+    rating: 4,
+    year: 2024,
+    image: "images/project-10.jpg",
+  },
+  {
+    id: 11,
+    title: "Habit Tracker",
+    description: "Трекер ежедневных привычек и статистики прогресса.",
+    category: "app",
+    technologies: ["HTML", "CSS", "JavaScript"],
+    rating: 4,
+    year: 2025,
+    image: "images/project-11.jpg",
+  },
+  {
+    id: 12,
+    title: "CodeTimer CLI Web",
+    description: "Таймер фокус-сессий для программистов с отчётами.",
+    category: "app",
+    technologies: ["HTML", "CSS", "JavaScript"],
+    rating: 3,
+    year: 2023,
+    image: "images/project-12.jpg",
+  },
+];
+
+console.log("Всего проектов:", projects.length);
+
+// Задание 04: Названия проектов через map()
+const projectTitles = projects.map((project) => project.title);
+console.log("Названия проектов (map):", projectTitles);
+
+// Задание 05: Поиск проекта по ID через find()
+const foundProject = projects.find((project) => project.id === 6);
+if (foundProject) {
+  console.log("Найден проект с id=6:", foundProject.title);
+} else {
+  console.log("Проект с id=6 не найден");
+}
+
+const missingProject = projects.find((project) => project.id === 999);
+console.log("Результат поиска несуществующего id=999:", missingProject);
+if (missingProject) {
+  console.log(missingProject.title);
+} else {
+  console.log(
+    "Проект с id=999 отсутствует (undefined), обращение к свойствам предотвращено.",
+  );
+}
+
+// Задание 06: Проверка наличия технологии через some() и includes()
+const hasReact = projects.some((project) =>
+  project.technologies.includes("React"),
+);
+const hasPython = projects.some((project) =>
+  project.technologies.includes("Python"),
+);
+console.log("Есть ли проекты с React:", hasReact);
+console.log("Есть ли проекты с Python:", hasPython);
+
+// Задание 07: Создание DOM-карточки проекта
+function createProjectCard(project) {
+  const article = document.createElement("article");
+  article.classList.add("project-card");
+
+  const img = document.createElement("img");
+  img.classList.add("project-image");
+  img.src = project.image;
+  img.alt = project.title;
+
+  const bodyDiv = document.createElement("div");
+  bodyDiv.classList.add("project-body");
+
+  const titleEl = document.createElement("h3");
+  titleEl.textContent = project.title;
+
+  const descEl = document.createElement("p");
+  descEl.textContent = project.description;
+
+  const tagsDiv = document.createElement("div");
+  tagsDiv.classList.add("project-tags");
+
+  project.technologies.forEach((tech) => {
+    const tag = document.createElement("span");
+    tag.classList.add("project-tag");
+    tag.textContent = tech;
+    tagsDiv.appendChild(tag);
+  });
+
+  const footerDiv = document.createElement("div");
+  footerDiv.classList.add("project-footer");
+
+  const ratingSpan = document.createElement("span");
+  ratingSpan.classList.add("project-rating");
+  ratingSpan.textContent =
+    "★".repeat(project.rating) + "☆".repeat(5 - project.rating);
+
+  const yearSpan = document.createElement("span");
+  yearSpan.textContent = `${project.year} г.`;
+
+  footerDiv.appendChild(ratingSpan);
+  footerDiv.appendChild(yearSpan);
+
+  bodyDiv.appendChild(titleEl);
+  bodyDiv.appendChild(descEl);
+  bodyDiv.appendChild(tagsDiv);
+  bodyDiv.appendChild(footerDiv);
+
+  article.appendChild(img);
+  article.appendChild(bodyDiv);
+
+  return article;
+}
+
+// Задание 08: Динамический вывод карточек
+const projectsListEl = document.querySelector("#projects-list");
+
+function renderProjects(items, currentLimit = 4) {
+  projectsListEl.textContent = "";
+  const visibleItems = items.slice(0, currentLimit);
+
+  visibleItems.forEach((project) => {
+    const card = createProjectCard(project);
+    projectsListEl.appendChild(card);
+  });
+}
+
+// Задание 09: Фильтрация по категории
+function filterProjects(items, selectedCategory = "all") {
+  if (selectedCategory === "all") {
+    return items;
+  }
+  return items.filter((project) => project.category === selectedCategory);
+}
+
+// Задание 10: Фильтрация по технологии
+function filterByTechnology(items, selectedTech = "all") {
+  if (selectedTech === "all") {
+    return items;
+  }
+  return items.filter((project) => project.technologies.includes(selectedTech));
+}
+
+// Задание 11: Сортировка (поверхностная копия через Spread)
+function sortProjects(items, sortMode = "default") {
+  const copy = [...items];
+
+  if (sortMode === "title-asc") {
+    copy.sort((a, b) => a.title.localeCompare(b.title));
+  } else if (sortMode === "title-desc") {
+    copy.sort((a, b) => b.title.localeCompare(a.title));
+  } else if (sortMode === "rating-desc") {
+    copy.sort((a, b) => b.rating - a.rating);
+  } else if (sortMode === "year-desc") {
+    copy.sort((a, b) => b.year - a.year);
+  }
+
+  return copy;
+}
+
+// Состояние приложения (Задания 13 и 15)
+let category = "all";
+let technology = "all";
+let sortBy = "default";
+let limit = 4;
+
+const countEl = document.querySelector("#count");
+const emptyStateEl = document.querySelector("#empty-state");
+const showMoreButton = document.querySelector("#show-more");
+const categoryButtons = document.querySelectorAll(".category");
+const techSelect = document.querySelector("#tech");
+const sortSelect = document.querySelector("#sort");
+
+// Задание 12: Обновление счётчика
+function updateCounter(count) {
+  const shown = Math.min(count, limit);
+  countEl.textContent = `Найдено ${count} из ${projects.length} проектов · показано ${shown}`;
+}
+
+// Задание 14: Управление Empty State и кнопкой «Показать ещё»
+function updateEmptyState(items) {
+  emptyStateEl.classList.toggle("hidden", items.length > 0);
+  showMoreButton.classList.toggle("hidden", limit >= items.length);
+}
+
+// Задание 15: Единая функция обновления интерфейса
+function updateProjects() {
+  const byCategory = filterProjects(projects, category);
+  const byTech = filterByTechnology(byCategory, technology);
+  const sorted = sortProjects(byTech, sortBy);
+
+  renderProjects(sorted, limit);
+  updateCounter(sorted.length);
+  updateEmptyState(sorted);
+}
+
+// Задание 13: Увеличение лимита
+function showMore() {
+  limit += 4;
+  updateProjects();
+}
+
+// Подключение единых обработчиков событий (Задания 09, 10, 11, 13, 15)
+categoryButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    categoryButtons.forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+
+    category = btn.dataset.category;
+    limit = 4;
+    updateProjects();
+  });
+});
+
+techSelect.addEventListener("change", () => {
+  technology = techSelect.value;
+  limit = 4;
+  updateProjects();
+});
+
+sortSelect.addEventListener("change", () => {
+  sortBy = sortSelect.value;
+  limit = 4;
+  updateProjects();
+});
+
+showMoreButton.addEventListener("click", showMore);
+
+// Начальный рендер при загрузке страницы
+updateProjects();
