@@ -34,7 +34,8 @@
           class="theme-toggle"
           type="button"
           id="theme-toggle"
-          title="Реализуем на лекции №9"
+          title="Переключить тему"
+          aria-pressed="false"
           aria-label="Переключить тему"
         >
           ☾
@@ -153,12 +154,8 @@
             <!-- Контейнер для бейджей навыков (Задание 10) -->
             <div class="pill-row" id="skills-list"></div>
 
-            <p class="about-next">
-              На лекции №6 создадим отдельную страницу <code>about.html</code>.
-            </p>
-            <span class="about-link-placeholder"
-              >Подробнее обо мне ↗ <small>появится на лекции №6</small></span
-            >
+            <a class="about-link-placeholder about-next" href="about.html"
+              >Подробнее обо мне ↗</a>
           </div>
           <aside class="learning-panel">
             <p class="learning-caption">ПРОГРЕСС КУРСА</p>
@@ -182,8 +179,8 @@
               <h2>Что я могу <em>создать.</em></h2>
             </div>
             <p class="section-intro">
-              Пока карточки статические. Позже будем управлять содержимым с
-              помощью JavaScript.
+              Выберите услугу: кнопка «Заказать» подставит её в контактную
+              форму.
             </p>
           </div>
           <!-- Задание 12: Статичные карточки удалены, контейнер готов -->
@@ -343,7 +340,7 @@
           </div>
         </div>
 
-        <p class="projects-count" id="count">
+        <p class="projects-count" id="count" role="status" aria-live="polite">
           Найдено 0 из 0 проектов · показано 0
         </p>
 

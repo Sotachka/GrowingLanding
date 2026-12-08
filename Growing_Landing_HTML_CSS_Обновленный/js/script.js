@@ -126,19 +126,22 @@ for (const skill of developer.skills) {
 // Массив объектов услуг для Лабораторной №10
 developer.services = [
   {
+    value: "landing",
     icon: "◈",
     title: "Лендинги",
     description: "Современные одностраничные сайты с понятной структурой.",
   },
   {
+    value: "responsive",
     icon: "▦",
     title: "Адаптивная вёрстка",
     description: "Аккуратные интерфейсы для телефона, планшета и компьютера.",
   },
   {
+    value: "interactive",
     icon: "⌘",
     title: "Интерактивность",
-    description: "Кнопки, формы и динамические элементы — скоро на JavaScript.",
+    description: "Кнопки, формы и динамические элементы на JavaScript.",
   },
 ];
 
@@ -258,15 +261,26 @@ function createServiceCard(service, index) {
   const pDescr = document.createElement("p");
   pDescr.textContent = service.description;
 
-  const arrowSpan = document.createElement("span");
-  arrowSpan.classList.add("card-arrow");
-  arrowSpan.textContent = "↗";
+  // Задание 14 (№13): значение услуги совпадает с option.value формы.
+  const orderButton = document.createElement("button");
+  orderButton.type = "button";
+  orderButton.classList.add("button", "button-outline", "service-order");
+  orderButton.dataset.service = service.value;
+  orderButton.textContent = "Заказать ↗";
+  orderButton.setAttribute("aria-label", `Заказать: ${service.title}`);
+  orderButton.addEventListener("click", () => {
+    serviceInput.value = orderButton.dataset.service;
+    serviceInput.dispatchEvent(new Event("change", { bubbles: true }));
+    validateService();
+    contactForm.scrollIntoView({ block: "start" });
+    nameInput.focus({ preventScroll: true });
+  });
 
   article.appendChild(iconSpan);
   article.appendChild(numSpan);
   article.appendChild(hTitle);
   article.appendChild(pDescr);
-  article.appendChild(arrowSpan);
+  article.appendChild(orderButton);
 
   return article;
 }
@@ -284,6 +298,7 @@ function renderServices(services) {
 // Задание 15: Добавление четвёртой услуги и проверка рендеринга
 if (developer.services.length === 3) {
   developer.services.push({
+    value: "app",
     icon: "⚙",
     title: "Веб-приложения",
     description: "Разработка интерактивных веб-приложений.",
@@ -736,9 +751,14 @@ function showMore() {
 
 // Подключение единых обработчиков событий (Задания 09, 10, 11, 13, 15)
 categoryButtons.forEach((btn) => {
+  btn.setAttribute("aria-pressed", String(btn.classList.contains("active")));
   btn.addEventListener("click", () => {
-    categoryButtons.forEach((b) => b.classList.remove("active"));
+    categoryButtons.forEach((b) => {
+      b.classList.remove("active");
+      b.setAttribute("aria-pressed", "false");
+    });
     btn.classList.add("active");
+    btn.setAttribute("aria-pressed", "true");
 
     category = btn.dataset.category;
     limit = 4;
