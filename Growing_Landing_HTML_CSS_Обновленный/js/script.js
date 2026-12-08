@@ -695,6 +695,7 @@ let category = "all";
 let technology = "all";
 let sortBy = "default";
 let limit = 4;
+let query = "";
 
 const countEl = document.querySelector("#count");
 const emptyStateEl = document.querySelector("#empty-state");
@@ -717,7 +718,8 @@ function updateEmptyState(items) {
 
 // Задание 15: Единая функция обновления интерфейса
 function updateProjects() {
-  const byCategory = filterProjects(projects, category);
+  const bySearch = searchProjects(projects, query);
+  const byCategory = filterProjects(bySearch, category);
   const byTech = filterByTechnology(byCategory, technology);
   const sorted = sortProjects(byTech, sortBy);
 
@@ -766,9 +768,30 @@ updateProjects();
 //====================================================
 
 const clearButton = document.querySelector("#search-clear");
-const searchLabel = document.querySelector("#project-search");
-clearButton.addEventListener("click", () => {
-  searchLabel.value = "";
+const searchInput = document.querySelector("#project-search");
+
+// Задания 02–05: поиск не изменяет исходный массив проектов.
+function searchProjects(items, query = "") {
+  const normalizedQuery = query.trim().toLowerCase();
+  return items.filter((project) =>
+    project.title.toLowerCase().includes(normalizedQuery) ||
+    project.description.toLowerCase().includes(normalizedQuery) ||
+    project.technologies.some((tech) =>
+      tech.toLowerCase().includes(normalizedQuery),
+    ),
+  );
+}
+
+searchInput.addEventListener("input", () => {
+  query = searchInput.value;
   limit = 4;
   updateProjects();
+});
+
+clearButton.addEventListener("click", () => {
+  searchInput.value = "";
+  query = "";
+  limit = 4;
+  updateProjects();
+  searchInput.focus();
 });
