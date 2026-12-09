@@ -968,11 +968,31 @@ phoneInput.addEventListener("input", () => {
   const digits = raw.replace(/\D/g, "");
   const international = raw.trim().startsWith("+");
 
-  // Чужой или ещё не дописанный код страны не подменяем на +996.
-  if (international && !raw.trim().startsWith("+996")) {
-    phoneInput.value = `+${digits}`;
-    const position = Math.min(digitsBeforeCaret + 1, phoneInput.value.length);
-    phoneInput.setSelectionRange(position, position);
+  if (international && !digits.startsWith("996")) {
+    // +, +9 и +99 могут стать правильным +996: даём допечатать код вручную.
+    if ("996".startsWith(digits)) {
+      phoneInput.value = `+${digits}`;
+      const position = Math.min(digitsBeforeCaret + 1, phoneInput.value.length);
+      phoneInput.setSelectionRange(position, position);
+      return;
+    }
+
+    // Неверный код заменяем на +996, сохраняя цифры самого номера.
+    // В записи со скобками/пробелом код — цифры до первого разделителя.
+    const explicitCode = raw.trim().match(/^\+(\d{1,3})(?=[\s()-])/);
+    // Для слитного полного номера отделяем код от последних девяти цифр.
+    const inferredLength = digits.length > 9
+      ? Math.min(3, digits.length - 9)
+      : Math.min(3, digits.length);
+    const countryLength = explicitCode ? explicitCode[1].length
+      : digits.startsWith("7") || digits.startsWith("1") ? 1 : inferredLength;
+    const nationalDigits = digits.slice(countryLength).slice(0, 9);
+    if (nationalDigits) {
+      setPhoneDigits(nationalDigits, Math.max(0, digitsBeforeCaret - countryLength));
+    } else {
+      phoneInput.value = "+996";
+      phoneInput.setSelectionRange(4, 4);
+    }
     return;
   }
 
