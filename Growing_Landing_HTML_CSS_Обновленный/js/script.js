@@ -976,6 +976,15 @@ phoneInput.addEventListener("input", () => {
     return;
   }
 
+  // При ручном вводе +996 цифр самого номера ещё нет: сохраняем код и курсор.
+  // Следующая цифра продолжит номер; полная очистка поля по-прежнему даст пустую строку.
+  if (international && digits === "996") {
+    phoneInput.value = "+996";
+    const position = Math.min(digitsBeforeCaret + 1, phoneInput.value.length);
+    phoneInput.setSelectionRange(position, position);
+    return;
+  }
+
   // У полного номера с +996 убираем три цифры кода, у национального оставляем все.
   // Затем ограничиваем ввод девятью цифрами. Номер 996123456 без плюса не теряет начало.
   const nationalDigits = (international ? digits.slice(3) : digits).slice(0, 9);
