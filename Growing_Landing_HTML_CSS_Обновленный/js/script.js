@@ -124,6 +124,7 @@ for (const skill of developer.skills) {
 }
 
 // Массив объектов услуг для Лабораторной №10
+// №13: value — внутреннее имя услуги. Оно совпадает с option.value в форме.
 developer.services = [
   {
     value: "landing",
@@ -265,13 +266,18 @@ function createServiceCard(service, index) {
   const orderButton = document.createElement("button");
   orderButton.type = "button";
   orderButton.classList.add("button", "button-outline", "service-order");
+  // dataset.service создаёт HTML-атрибут data-service с нужной услугой.
   orderButton.dataset.service = service.value;
   orderButton.textContent = "Заказать ↗";
   orderButton.setAttribute("aria-label", `Заказать: ${service.title}`);
   orderButton.addEventListener("click", () => {
+    // Подставляем услугу из нажатой кнопки в выпадающий список формы.
     serviceInput.value = orderButton.dataset.service;
+    // Присваивание value само не вызывает change, поэтому создаём событие вручную.
+    // bubbles разрешает событию подниматься от select к родительским элементам.
     serviceInput.dispatchEvent(new Event("change", { bubbles: true }));
     validateService();
+    // Прокручиваем к форме и ставим курсор в имя без второй прокрутки от focus.
     contactForm.scrollIntoView({ block: "start" });
     nameInput.focus({ preventScroll: true });
   });
@@ -710,6 +716,7 @@ let category = "all";
 let technology = "all";
 let sortBy = "default";
 let limit = 4;
+// №13: здесь хранится текущий поисковый запрос, отдельно от HTML-поля ввода.
 let query = "";
 
 const countEl = document.querySelector("#count");
@@ -733,11 +740,14 @@ function updateEmptyState(items) {
 
 // Задание 15: Единая функция обновления интерфейса
 function updateProjects() {
+  // №13: каждый следующий шаг получает результат предыдущего.
+  // Если снова передать projects вместо bySearch, результат поиска потеряется.
   const bySearch = searchProjects(projects, query);
   const byCategory = filterProjects(bySearch, category);
   const byTech = filterByTechnology(byCategory, technology);
   const sorted = sortProjects(byTech, sortBy);
 
+  // На экране только первые limit результатов; счётчику нужна полная длина.
   renderProjects(sorted, limit);
   updateCounter(sorted.length);
   updateEmptyState(sorted);
@@ -786,13 +796,24 @@ updateProjects();
 //====================================================
 //ЛАБА 13
 //====================================================
+// Для защиты: поиск — searchProjects; проверки — validateName и остальные validate*;
+// маска — formatNationalPhone и обработчики телефона; отправка — submit внизу.
+// Интеграция поиска находится выше в updateProjects, заказ услуги — в createServiceCard.
 
+// querySelector находит элементы по id. Здесь сохраняются ссылки на сами элементы.
 const clearButton = document.querySelector("#search-clear");
 const searchInput = document.querySelector("#project-search");
 
 // Задания 02–05: поиск не изменяет исходный массив проектов.
 function searchProjects(items, query = "") {
+  // items — данные проектов. query = "" используется, если запрос не передали.
+  // Это значение по умолчанию не очищает HTML-поле ввода.
+  // Убираем пробелы по краям и приводим запрос к нижнему регистру.
   const normalizedQuery = query.trim().toLowerCase();
+  // filter создаёт новый массив: оставляет проекты, для которых проверка дала true.
+  // includes ищет часть строки, || допускает совпадение хотя бы в одном поле.
+  // some вернёт true, если подходит хотя бы одна технология из массива.
+  // Пустая строка входит в любую строку, поэтому пустой запрос вернёт все проекты.
   return items.filter((project) =>
     project.title.toLowerCase().includes(normalizedQuery) ||
     project.description.toLowerCase().includes(normalizedQuery) ||
@@ -803,20 +824,29 @@ function searchProjects(items, query = "") {
 }
 
 searchInput.addEventListener("input", () => {
+  // input срабатывает уже с первого символа, а также при вставке и удалении.
+  // Копируем текущее содержимое поля в состояние поиска.
   query = searchInput.value;
+  // Новый запрос начинаем показывать с первых четырёх результатов.
   limit = 4;
   updateProjects();
 });
 
 clearButton.addEventListener("click", () => {
+  // Очищаем и видимое поле, и переменную: они не связаны автоматически.
   searchInput.value = "";
   query = "";
   limit = 4;
+  // Изменение value программно не вызывает input. Обновляем карточки вручную.
+  // Выбранная категория, технология и сортировка продолжают действовать.
   updateProjects();
+  // Возвращаем курсор в поиск, чтобы сразу можно было набрать новый запрос.
   searchInput.focus();
 });
 
 // Задания 06–07: один обработчик формы, без перехода на другую страницу.
+// Сохраняем ссылки на форму, поля и места под ошибки. Значения читаем через value.
+// У checkbox состояние читается через checked: оно равно true или false.
 const contactForm = document.querySelector("#contact-form");
 const formFeedback = document.querySelector("#form-feedback");
 const nameInput = document.querySelector("#contact-name");
@@ -833,61 +863,82 @@ const serviceError = document.querySelector("#service-error");
 const messageError = document.querySelector("#message-error");
 const agreementError = document.querySelector("#agreement-error");
 
+// RegExp — шаблон текста. test(value) проверяет совпадение и возвращает boolean.
+// Имя: \p{L} — буква любого алфавита; u включает Unicode; между частями пробел/дефис.
+// ^ и $ требуют соответствия всей строки; длину имени проверяем отдельно.
 const nameRe = /^[\p{L}]+(?:[ -][\p{L}]+)*$/u;
+// Email: непустые части без пробелов и @, затем @, домен, точка и окончание.
 const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Телефон: \+ — буквальный плюс, 996 — код страны, \d{9} — ровно девять цифр.
 const phoneRe = /^\+996\d{9}$/;
 
 // Задания 08–10, 12: каждая проверка показывает ошибку и возвращает boolean.
 function showResult(input, error, message) {
+  // Пустое сообщение означает успех. textContent выводит текст без обработки HTML.
   error.textContent = message;
+  // Второй аргумент toggle: true добавляет класс, false удаляет его.
   input.classList.toggle("invalid", message !== "");
   input.classList.toggle("valid", message === "");
+  // Сообщаем вспомогательным программам, например скринридеру, об ошибке поля.
   input.setAttribute("aria-invalid", String(message !== ""));
+  // Возвращаем результат проверки, чтобы submit мог объединить результаты всех полей.
   return message === "";
 }
 
 function validateName() {
   const name = nameInput.value.trim();
+  // Все три условия обязательны: длина от 2 до 50 и подходящий формат имени.
   const valid = name.length >= 2 && name.length <= 50 && nameRe.test(name);
+  // Тернарный оператор: при valid передаём пустую строку, иначе текст ошибки.
   return showResult(nameInput, nameError, valid ? "" :
     "Введите имя от 2 до 50 букв. Между словами допустимы пробел или дефис.");
 }
 
 function validateEmail() {
+  // Проверяем формат адреса после удаления пробелов по краям, не существование почты.
   const valid = emailRe.test(emailInput.value.trim());
   return showResult(emailInput, emailError, valid ? "" : "Введите корректный email.");
 }
 
 function validatePhone() {
+  // Маска добавляет оформление. Для проверки убираем все пробелы, скобки и дефисы.
+  // Флаг g у replace позволяет удалить все такие символы, а не только первый.
   const phone = phoneInput.value.trim().replace(/[\s()-]/g, "");
   return showResult(phoneInput, phoneError, phoneRe.test(phone) ? "" :
     "Введите номер Кыргызстана: +996 и ровно 9 цифр.");
 }
 
 function validateService() {
+  // У подсказки «Выберите услугу» value пустой; у настоящих услуг он заполнен.
   return showResult(serviceInput, serviceError,
     serviceInput.value !== "" ? "" : "Выберите услугу.");
 }
 
 function validateMessage() {
+  // Длину проверяем после trim: сообщение из одних пробелов не пройдёт.
   const length = messageInput.value.trim().length;
   return showResult(messageInput, messageError,
     length >= 10 && length <= 500 ? "" : "Введите сообщение от 10 до 500 символов.");
 }
 
 function validateAgreement() {
+  // value у checkbox не показывает, отмечен ли он. Для этого используем checked.
   return showResult(agreementInput, agreementError,
     agreementInput.checked ? "" : "Подтвердите согласие на локальную обработку тестовых данных.");
 }
 
 function updateMessageCount() {
+  // Счётчик показывает фактическую длину ввода, включая пробелы, поэтому без trim.
   messageCount.textContent = `${messageInput.value.length} / 500`;
 }
 messageInput.addEventListener("input", updateMessageCount);
+// Первичное обновление счётчика при открытии страницы.
 updateMessageCount();
 
 // Задание 11: форматируем национальную часть и сохраняем положение каретки.
 function formatNationalPhone(digits) {
+  // digits — девять цифр без кода страны. slice берёт часть строки, не изменяя её.
+  // Пустые цифры дают пустое поле; скобку и дефис добавляем по мере набора.
   let result = digits ? `+996 (${digits.slice(0, 3)}` : "";
   if (digits.length > 3) result += `) ${digits.slice(3, 6)}`;
   if (digits.length > 6) result += `-${digits.slice(6, 9)}`;
@@ -896,19 +947,24 @@ function formatNationalPhone(digits) {
 
 function setPhoneDigits(digits, digitsBeforeCaret) {
   phoneInput.value = formatNationalPhone(digits);
+  // «+996 (» занимает 6 символов: национальные цифры начинаются с индекса 6.
+  // Считаем именно цифры перед курсором, чтобы форматирование не уводило его в конец.
   let position = digits ? 6 : 0;
   let count = 0;
   while (position < phoneInput.value.length && count < digitsBeforeCaret) {
     if (/\d/.test(phoneInput.value[position])) count += 1;
     position += 1;
   }
+  // Одинаковые начало и конец выделения ставят курсор в одну позицию.
   phoneInput.setSelectionRange(position, position);
 }
 
 phoneInput.addEventListener("input", () => {
   const raw = phoneInput.value;
+  // selectionStart — позиция курсора; ?? использует длину строки только при null/undefined.
   const caret = phoneInput.selectionStart ?? raw.length;
   const digitsBeforeCaret = raw.slice(0, caret).replace(/\D/g, "").length;
+  // \D означает любой НЕцифровой символ: после replace остаются только цифры.
   const digits = raw.replace(/\D/g, "");
   const international = raw.trim().startsWith("+");
 
@@ -920,22 +976,28 @@ phoneInput.addEventListener("input", () => {
     return;
   }
 
+  // У полного номера с +996 убираем три цифры кода, у национального оставляем все.
+  // Затем ограничиваем ввод девятью цифрами. Номер 996123456 без плюса не теряет начало.
   const nationalDigits = (international ? digits.slice(3) : digits).slice(0, 9);
   setPhoneDigits(nationalDigits, Math.max(0, digitsBeforeCaret - (international ? 3 : 0)));
 });
 
 // Удаление на скобках/пробеле/дефисе удаляет ближайшую цифру, а не застревает.
 phoneInput.addEventListener("beforeinput", (event) => {
+  // beforeinput происходит ДО изменения поля: можем сами обработать Backspace/Delete.
   const backward = event.inputType === "deleteContentBackward";
   const forward = event.inputType === "deleteContentForward";
   const caret = phoneInput.selectionStart;
+  // Остальной ввод и удаление выделенного фрагмента оставляем обычному input.
   if (!(backward || forward) || !phoneInput.value.startsWith("+996 (") ||
       caret !== phoneInput.selectionEnd) return;
 
   const nationalPositions = [];
+  // Запоминаем индексы национальных цифр в строке, пропуская оформление маски.
   for (let index = 6; index < phoneInput.value.length; index += 1) {
     if (/\d/.test(phoneInput.value[index])) nationalPositions.push(index);
   }
+  // -1 означает, что подходящей цифры для удаления пока не нашли.
   let removeIndex = -1;
   if (backward) {
     nationalPositions.forEach((position, index) => {
@@ -943,17 +1005,23 @@ phoneInput.addEventListener("beforeinput", (event) => {
     });
     if (removeIndex === -1 && caret <= 6) removeIndex = 0;
   } else {
+    // Delete удаляет первую цифру справа от курсора; Backspace — последнюю слева.
     removeIndex = nationalPositions.findIndex((position) => position >= caret);
   }
   if (removeIndex === -1) return;
 
+  // Отменяем стандартное удаление, иначе браузер удалит символ ещё раз после нас.
   event.preventDefault();
   const digits = phoneInput.value.replace(/\D/g, "").slice(3);
+  // Склеиваем часть до удаляемой цифры и часть после неё.
   const remaining = digits.slice(0, removeIndex) + digits.slice(removeIndex + 1);
   setPhoneDigits(remaining, removeIndex);
+  // После ручного изменения запускаем input, чтобы обновились маска и проверка поля.
   phoneInput.dispatchEvent(new Event("input", { bubbles: true }));
 });
 
+// Общий список связывает каждое поле с его ошибкой и функцией проверки.
+// validate: validateName хранит ссылку на функцию; скобки здесь сразу вызвали бы её.
 const formFields = [
   { input: nameInput, error: nameError, validate: validateName },
   { input: emailInput, error: emailError, validate: validateEmail },
@@ -964,38 +1032,54 @@ const formFields = [
 ];
 
 formFields.forEach(({ input, validate }) => {
+  // Деструктуризация достаёт свойства input и validate из очередного объекта списка.
+  // При выходе из поля проверяем его; при исправлении уже проверенного — обновляем результат.
   input.addEventListener("blur", validate);
+  // Для select и checkbox слушаем change, для текстовых полей — input.
   const eventType = input === serviceInput || input === agreementInput ? "change" : "input";
   input.addEventListener(eventType, () => {
+    // Сообщение об отправке устаревает, когда пользователь начинает новую заявку.
     formFeedback.textContent = "";
     formFeedback.classList.remove("success");
+    // Нет классов valid/invalid — поле ещё не проверяли: не показываем ошибку сразу при наборе.
     if (input.classList.contains("invalid") || input.classList.contains("valid")) validate();
   });
 });
 
 contactForm.addEventListener("submit", (event) => {
+  // Отменяем обычную отправку и переход страницы. Выполнение JS продолжается.
   event.preventDefault();
 
   // Все проверки вызываются отдельно: видны сразу все шесть ошибок.
+  // Если вызвать функции прямо внутри цепочки &&, после первого false остальные не вызовутся.
   const nameValid = validateName();
   const emailValid = validateEmail();
   const phoneValid = validatePhone();
   const serviceValid = validateService();
   const messageValid = validateMessage();
   const agreementValid = validateAgreement();
+  // && требует успеха всех проверок, ! превращает «всё верно» в «есть ошибка».
   if (!(nameValid && emailValid && phoneValid && serviceValid && messageValid && agreementValid)) {
     formFeedback.classList.remove("success");
     formFeedback.textContent = "Проверьте отмеченные поля. Введённые данные сохранены в форме.";
     contactForm.querySelector(".invalid").focus();
+    // return завершает обработчик: данные не собираем и форму при ошибке не очищаем.
     return;
   }
 
+  // FormData собирает текущие поля в пары: ключ из name, значение из содержимого поля.
+  // Поля без name и неотмеченный checkbox не включаются в FormData.
+  // Object.fromEntries превращает эти пары в обычный объект, например data.email.
   const data = Object.fromEntries(new FormData(contactForm));
+  // Приводим успешно проверенные данные к удобному виду для локальной обработки.
   data.name = data.name.trim();
   data.email = data.email.trim();
   data.phone = data.phone.trim().replace(/[\s()-]/g, "");
   data.message = data.message.trim();
+  // Учебная обработка: выводим объект в консоль. Сетевой отправки в этой работе нет.
   console.log("Данные учебной формы:", data);
+  // reset возвращает полям начальные значения из HTML; у нашей формы они пустые.
+  // Ошибки, классы и счётчик reset сам не очищает — убираем их отдельно ниже.
   contactForm.reset();
   formFields.forEach(({ input, error }) => {
     input.classList.remove("valid", "invalid");
@@ -1003,6 +1087,7 @@ contactForm.addEventListener("submit", (event) => {
     error.textContent = "";
   });
   updateMessageCount();
+  // Подтверждение остаётся видимым после очистки формы. Имя берём из сохранённого data.
   formFeedback.classList.add("success");
   formFeedback.textContent = `${data.name}, спасибо! Заявка обработана локально. Данные на сервер не отправлялись.`;
 });

@@ -297,6 +297,7 @@
               Приложения
             </button>
           </div>
+          <!-- №13: label связан с полем через for/id; JS читает запрос из value при событии input. -->
           <div class="search-box">
             <label class="search-field" for="project-search">
               <span>Поиск</span>
@@ -306,6 +307,7 @@
                 placeholder="Название, описание или стек..."
               />
             </label>
+            <!-- type="button" задаёт обычную кнопку: она очищает поиск, а не отправляет форму. -->
             <button
               type="button"
               id="search-clear"
@@ -537,7 +539,10 @@
               >hello@example.com ↗</a
             >
           </div>
+          <!-- №13: novalidate отключает встроенные сообщения браузера; все шесть проверок выполняет JS. -->
+          <!-- required помечает обязательные поля, а JS показывает ошибки и обрабатывает успешную проверку. -->
           <form class="contact-form" id="contact-form" novalidate>
+            <!-- id нужен для label и querySelector; name становится ключом объекта при сборе FormData. -->
             <div class="form-field">
               <label for="contact-name">Ваше имя</label>
               <input
@@ -551,6 +556,7 @@
                 aria-describedby="name-error"
                 required
               />
+              <!-- aria-describedby связывает поле с ошибкой; aria-live сообщает об изменении текста экранному диктору. -->
               <small class="field-error" id="name-error" aria-live="polite"></small>
             </div>
             <div class="form-field">
@@ -566,6 +572,7 @@
               />
               <small class="field-error" id="email-error" aria-live="polite"></small>
             </div>
+            <!-- inputmode предлагает телефонную клавиатуру, autocomplete помогает автозаполнению; маску задаёт JS. -->
             <div class="form-field">
               <label for="contact-phone">Телефон (+996)</label>
               <input
@@ -581,6 +588,7 @@
               <small class="field-help" id="phone-help">Номер Кыргызстана: +996 и 9 цифр.</small>
               <small class="field-error" id="phone-error" aria-live="polite"></small>
             </div>
+            <!-- option.value совпадает с dataset.service кнопки «Заказать»; пустой вариант требует выбора услуги. -->
             <div class="form-field">
               <label for="contact-service">Услуга</label>
               <select
@@ -597,6 +605,7 @@
               </select>
               <small class="field-error" id="service-error" aria-live="polite"></small>
             </div>
+            <!-- maxlength ограничивает ввод 500 символами; JS проверяет длину после trim() и обновляет message-count. -->
             <div class="form-field">
               <label for="contact-message">Сообщение</label>
               <textarea
@@ -615,6 +624,7 @@
               </div>
               <small class="field-error" id="message-error" aria-live="polite"></small>
             </div>
+            <!-- Согласие проверяем через checked; FormData включает checkbox только тогда, когда он отмечен. -->
             <div class="form-field">
               <label class="agreement-label" for="contact-agreement">
                 <input
@@ -629,6 +639,7 @@
               </label>
               <small class="field-error" id="agreement-error" aria-live="polite"></small>
             </div>
+            <!-- submit запускает один обработчик формы: preventDefault() отменяет переход, данные остаются локально. -->
             <button class="button button-primary" type="submit">
               Отправить сообщение ↗
             </button>
@@ -636,6 +647,7 @@
               Все поля обязательны. После успешной проверки появится
               подтверждение, и форма очистится.
             </p>
+            <!-- Здесь JS показывает итог проверки; после успеха reset() очищает поля, а JS отдельно убирает ошибки. -->
             <p id="form-feedback" role="status" aria-live="polite"></p>
           </form>
         </div>

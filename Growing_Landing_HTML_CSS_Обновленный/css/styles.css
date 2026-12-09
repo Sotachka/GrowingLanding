@@ -1774,10 +1774,12 @@ body.dark .project-tag {
   margin-top: auto;
 }
 
+/* При переходе к форме оставляем сверху место для закреплённой шапки сайта. */
 .contact-form {
   scroll-margin-top: 6.4rem;
 }
 
+/* min-width: 0 позволяет колонкам сжиматься на узком экране без горизонтальной прокрутки. */
 .contact-grid > * {
   min-width: 0;
 }
@@ -1846,6 +1848,7 @@ body.dark .project-tag {
   cursor: pointer;
 }
 
+/* JS добавляет invalid при ошибке и valid при успехе; рамка дополняет текстовую подсказку под полем. */
 .contact-form input.invalid,
 .contact-form select.invalid,
 .contact-form textarea.invalid {
@@ -1860,6 +1863,7 @@ body.dark .project-tag {
   box-shadow: 0 0 0 1px #81dcb0;
 }
 
+/* У checkbox выделяем весь квадрат через outline, чтобы состояние проверки было заметно. */
 .contact-form input[type="checkbox"].invalid {
   outline: 2px solid #ffaaaa;
   outline-offset: 2px;
@@ -1872,6 +1876,7 @@ body.dark .project-tag {
   box-shadow: none;
 }
 
+/* Обводка показывает, какое поле или кнопка сейчас выбраны при работе с клавиатуры. */
 .contact-form select:focus-visible,
 .contact-form input[type="checkbox"]:focus-visible,
 .contact-form button:focus-visible {
@@ -1889,6 +1894,7 @@ body.dark .project-tag {
 }
 
 @media (max-width: 34rem) {
+  /* Декоративный круг ограничен шириной контейнера, чтобы не расширять страницу на телефоне. */
   .orbit-two {
     width: min(21rem, 100%);
     height: auto;
