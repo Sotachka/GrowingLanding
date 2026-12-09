@@ -277,6 +277,10 @@ function createServiceCard(service, index) {
     // bubbles разрешает событию подниматься от select к родительским элементам.
     serviceInput.dispatchEvent(new Event("change", { bubbles: true }));
     validateService();
+    // Название берём из той же карточки, чтобы услуга и текст заявки совпадали.
+    messageInput.value = `Здравствуйте, я хочу заказать «${service.title}».`;
+    // После программного заполнения обновляем счётчик и показанные ошибки сообщения.
+    messageInput.dispatchEvent(new Event("input", { bubbles: true }));
     // Прокручиваем к форме и ставим курсор в имя без второй прокрутки от focus.
     contactForm.scrollIntoView({ block: "start" });
     nameInput.focus({ preventScroll: true });
