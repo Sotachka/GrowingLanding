@@ -1912,3 +1912,9 @@ body.dark .project-tag {
     padding-inline: 0.8rem;
   }
 }
+
+/* №14: кнопка остаётся частью карточки и доступна с клавиатуры. */
+.favorite-button { align-self: flex-start; border: 1px solid var(--border); border-radius: .65rem; background: var(--soft); color: var(--accent); font: inherit; font-size: 1.5rem; padding: .3rem .8rem; }
+.favorite-button[aria-pressed="true"], #favorites-toggle[aria-pressed="true"] { background: var(--accent); color: white; }
+#favorites-toggle { margin-bottom: 1rem; }
+.favorite-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

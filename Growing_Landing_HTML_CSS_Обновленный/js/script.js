@@ -669,6 +669,19 @@ function createProjectCard(project) {
 
   article.appendChild(img);
   article.appendChild(bodyDiv);
+  const heart = document.createElement("button");
+  heart.type = "button";
+  heart.classList.add("favorite-button");
+  heart.textContent = favorites.includes(project.id) ? "♥" : "♡";
+  heart.dataset.projectId = project.id;
+  heart.setAttribute("aria-pressed", String(favorites.includes(project.id)));
+  heart.setAttribute("aria-label", `Избранное: ${project.title}`);
+  heart.addEventListener("click", () => {
+    toggleFavorite(project.id);
+    // Рендер заменяет карточки: возвращаем фокус на кнопку, если карточка осталась.
+    projectsListEl.querySelector(`[data-project-id="${project.id}"]`)?.focus({ preventScroll: true });
+  });
+  bodyDiv.appendChild(heart);
 
   return article;
 }
@@ -725,6 +738,28 @@ let technology = "all";
 let sortBy = "default";
 let limit = 4;
 let query = "";
+// №14 / 07–08. Сохраняем ID, а не копии проектов. Неизвестные ID отбрасываем.
+const savedFavorites = readJSON("favorites", []);
+let favorites = Array.isArray(savedFavorites)
+  ? [...new Set(savedFavorites.filter(id => projects.some(project => project.id === id)))] : [];
+let onlyFavorites = false;
+const favoritesButton = document.querySelector("#favorites-toggle");
+const favoritesCount = document.querySelector("#favorites-count");
+function toggleFavorite(id) {
+  if (favorites.includes(id)) favorites = favorites.filter(item => item !== id);
+  else favorites.push(id);
+  setStored("favorites", JSON.stringify(favorites));
+  updateProjects();
+}
+function filterFavorites(items) {
+  return onlyFavorites ? items.filter(project => favorites.includes(project.id)) : items;
+}
+favoritesButton.addEventListener("click", () => {
+  onlyFavorites = !onlyFavorites;
+  favoritesButton.setAttribute("aria-pressed", String(onlyFavorites));
+  limit = 4;
+  updateProjects();
+});
 
 const countEl = document.querySelector("#count");
 const emptyStateEl = document.querySelector("#empty-state");
@@ -764,7 +799,9 @@ function updateProjects() {
   const bySearch = searchProjects(projects, query);
   const byCategory = filterProjects(bySearch, category);
   const byTech = filterByTechnology(byCategory, technology);
-  const sorted = sortProjects(byTech, sortBy);
+  const selected = filterFavorites(byTech);
+  const sorted = sortProjects(selected, sortBy);
+  favoritesCount.textContent = favorites.length;
 
   renderProjects(sorted, limit);
   updateCounter(sorted.length);
