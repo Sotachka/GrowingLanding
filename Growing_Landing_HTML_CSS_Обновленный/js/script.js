@@ -1,3 +1,24 @@
+// Лабораторная №14: Storage хранит строки; ошибки доступа не должны ломать сайт.
+function getStored(key, fallback = "", session = false) {
+  try {
+    const storage = session ? sessionStorage : localStorage;
+    return storage.getItem(key) ?? fallback;
+  } catch (error) { return fallback; }
+}
+function setStored(key, value, session = false) {
+  try {
+    const storage = session ? sessionStorage : localStorage;
+    storage.setItem(key, value);
+  } catch (error) { console.warn("Хранилище недоступно:", key); }
+}
+function removeStored(key) {
+  try { localStorage.removeItem(key); } catch (error) { /* Сайт работает и без Storage. */ }
+}
+function readJSON(key, fallback) {
+  try { return JSON.parse(getStored(key, "null")) ?? fallback; }
+  catch (error) { return fallback; } // Повреждённый JSON заменяем начальным значением.
+}
+
 /* ==========================================
    ЛАБОРАТОРНАЯ РАБОТА №8 (Базовый объект)
    ========================================== */
@@ -316,26 +337,18 @@ renderServices(developer.services);
 const themeButton = document.querySelector(".theme-toggle");
 console.log(themeButton);
 
-// 03. Реакция на click
-themeButton.addEventListener("click", (event) => {
-  console.log(event.type, event.target);
-});
-
-// 04. Переключаем тему
-const body = document.querySelector("body");
+// №14 / 03. Один обработчик меняет тему, иконку и сохранённое значение.
+function applyTheme(dark) {
+  document.body.classList.toggle("dark", dark);
+  themeButton.textContent = dark ? "☀" : "☾";
+  themeButton.setAttribute("aria-pressed", String(dark));
+  themeButton.setAttribute("aria-label", dark ? "Включить светлую тему" : "Включить тёмную тему");
+}
+applyTheme(getStored("theme") === "dark");
 themeButton.addEventListener("click", () => {
-  document.body.classList.toggle("dark");
-
-  // 05. Иконка и aria-атрибуты
-  if (body.classList.contains("dark") === false) {
-    themeButton.textContent = "☾";
-    themeButton.setAttribute("aria-pressed", "false");
-    themeButton.setAttribute("aria-label", "Включить темную тему.");
-  } else if (body.classList.contains("dark") === true) {
-    themeButton.textContent = "☀";
-    themeButton.setAttribute("aria-pressed", "true");
-    themeButton.setAttribute("aria-label", "Отключить темную тему.");
-  }
+  const dark = !document.body.classList.contains("dark");
+  applyTheme(dark);
+  setStored("theme", dark ? "dark" : "light");
 });
 
 // 06. Исследуем FAQ
@@ -720,6 +733,20 @@ const categoryButtons = document.querySelectorAll(".category");
 const techSelect = document.querySelector("#tech");
 const sortSelect = document.querySelector("#sort");
 
+// №14 / 04. Восстанавливаем только допустимые значения, а не любой текст из Storage.
+function saveFilters() {
+  setStored("filters", JSON.stringify({ category, technology, sortBy }));
+}
+const savedFilters = readJSON("filters", {});
+if (savedFilters && typeof savedFilters === "object") {
+  if ([...categoryButtons].some(btn => btn.dataset.category === savedFilters.category)) category = savedFilters.category;
+  if ([...techSelect.options].some(option => option.value === savedFilters.technology)) technology = savedFilters.technology;
+  if ([...sortSelect.options].some(option => option.value === savedFilters.sortBy)) sortBy = savedFilters.sortBy;
+}
+categoryButtons.forEach(btn => btn.classList.toggle("active", btn.dataset.category === category));
+techSelect.value = technology;
+sortSelect.value = sortBy;
+
 // Задание 12: Обновление счётчика
 function updateCounter(count) {
   const shown = Math.min(count, limit);
@@ -762,6 +789,7 @@ categoryButtons.forEach((btn) => {
     btn.setAttribute("aria-pressed", "true");
 
     category = btn.dataset.category;
+    saveFilters();
     limit = 4;
     updateProjects();
   });
@@ -769,12 +797,14 @@ categoryButtons.forEach((btn) => {
 
 techSelect.addEventListener("change", () => {
   technology = techSelect.value;
+  saveFilters();
   limit = 4;
   updateProjects();
 });
 
 sortSelect.addEventListener("change", () => {
   sortBy = sortSelect.value;
+  saveFilters();
   limit = 4;
   updateProjects();
 });
@@ -912,6 +942,9 @@ function validateAgreement() {
 function updateMessageCount() {
   messageCount.textContent = `${messageInput.value.length} / 500`;
 }
+// №14 / 05. Сохраняем только сообщение, без имени, телефона, email и согласия.
+messageInput.value = getStored("draft");
+messageInput.addEventListener("input", () => setStored("draft", messageInput.value));
 messageInput.addEventListener("input", updateMessageCount);
 updateMessageCount();
 
@@ -1049,6 +1082,7 @@ contactForm.addEventListener("submit", (event) => {
   data.message = data.message.trim();
   console.log("Данные учебной формы:", data);
   contactForm.reset();
+  removeStored("draft");
   formFields.forEach(({ input, error }) => {
     input.classList.remove("valid", "invalid");
     input.removeAttribute("aria-invalid");
@@ -1066,3 +1100,9 @@ contactForm.addEventListener("submit", (event) => {
 const jsonProjects = JSON.stringify(projects);
 const parsed = JSON.parse(jsonProjects);
 console.log(typeof jsonProjects, "\n", parsed.length);
+
+// №14 / 06. SessionStorage относится к вкладке и сохраняется при её перезагрузке.
+const savedVisits = Number(getStored("visits", "0", true));
+const visits = (Number.isSafeInteger(savedVisits) && savedVisits >= 0 ? savedVisits : 0) + 1;
+setStored("visits", String(visits), true);
+document.querySelector("#session-visits").textContent = `Загрузок в этой вкладке: ${visits}`;
