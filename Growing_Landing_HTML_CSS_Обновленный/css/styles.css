@@ -1916,5 +1916,17 @@ body.dark .project-tag {
 /* №14: кнопка остаётся частью карточки и доступна с клавиатуры. */
 .favorite-button { align-self: flex-start; border: 1px solid var(--border); border-radius: .65rem; background: var(--soft); color: var(--accent); font: inherit; font-size: 1.5rem; padding: .3rem .8rem; }
 .favorite-button[aria-pressed="true"], #favorites-toggle[aria-pressed="true"] { background: var(--accent); color: white; }
-#favorites-toggle { margin-bottom: 1rem; }
+#favorites-toggle { margin-bottom: 1rem; gap: .25rem; }
 .favorite-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* №14: hidden имеет приоритет над display спиннера и контейнера статуса. */
+[hidden] { display: none !important; }
+#form-status { display: flex; align-items: center; gap: .75rem; padding: .8rem; border: 1px solid currentColor; border-radius: .7rem; line-height: 1.6; }
+#form-status.loading { color: #c7b7ff; }
+#form-status.success { color: #81dcb0; }
+#form-status.error { color: #ffaaaa; }
+.spinner { flex-shrink: 0; width: 1.2rem; height: 1.2rem; border: 3px solid #c7d2fe; border-top-color: #7455e8; border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.contact-form :disabled { opacity: .65; cursor: wait; }
+body.dark .header-cta { background: var(--accent); color: white; }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }

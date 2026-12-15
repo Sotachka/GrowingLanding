@@ -1113,50 +1113,87 @@ formFields.forEach(({ input, validate }) => {
   });
 });
 
-contactForm.addEventListener("submit", (event) => {
-  event.preventDefault();
+// №14 / 12. Это локальная имитация: Promise завершается через две секунды.
+// success передаётся явно, поэтому оба сценария легко воспроизвести на защите.
+function sendForm(success = true) {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      if (success) resolve("Заявка обработана локально. Данные на сервер не отправлялись.");
+      else reject(new Error("Не удалось обработать заявку. Данные сохранены, попробуйте ещё раз."));
+    }, 2000);
+  });
+}
 
-  // Все проверки вызываются отдельно: видны сразу все шесть ошибок.
-  const nameValid = validateName();
-  const emailValid = validateEmail();
-  const phoneValid = validatePhone();
-  const serviceValid = validateService();
-  const messageValid = validateMessage();
-  const agreementValid = validateAgreement();
-  if (
-    !(
-      nameValid &&
-      emailValid &&
-      phoneValid &&
-      serviceValid &&
-      messageValid &&
-      agreementValid
-    )
-  ) {
-    formFeedback.classList.remove("success");
-    formFeedback.textContent =
-      "Проверьте отмеченные поля. Введённые данные сохранены в форме.";
-    contactForm.querySelector(".invalid").focus();
-    return;
-  }
+const formStatus = document.querySelector("#form-status");
+const statusText = document.querySelector("#status-text");
+const spinner = formStatus.querySelector(".spinner");
+const sendButton = document.querySelector("#send-btn");
+const sendMode = document.querySelector("#send-mode");
+let sending = false;
 
-  const data = Object.fromEntries(new FormData(contactForm));
-  data.name = data.name.trim();
-  data.email = data.email.trim();
-  data.phone = data.phone.trim().replace(/[\s()-]/g, "");
-  data.message = data.message.trim();
-  console.log("Данные учебной формы:", data);
-  contactForm.reset();
-  removeStored("draft");
+// №14 / 14. Одно место управляет Loading, Success, Error и блокировкой ввода.
+function setState(type, message = "") {
+  formStatus.classList.remove("loading", "success", "error");
+  if (type) formStatus.classList.add(type);
+  formStatus.hidden = !type;
+  spinner.hidden = type !== "loading";
+  statusText.textContent = message;
+  const loading = type === "loading";
+  contactForm.setAttribute("aria-busy", String(loading));
+  contactForm.querySelectorAll("input, textarea, select, button").forEach(input => { input.disabled = loading; });
+  document.querySelectorAll(".service-order").forEach(button => { button.disabled = loading; });
+  sendButton.textContent = loading ? "Обрабатываем…" : "Отправить сообщение ↗";
+}
+function clearValidation() {
   formFields.forEach(({ input, error }) => {
     input.classList.remove("valid", "invalid");
     input.removeAttribute("aria-invalid");
     error.textContent = "";
   });
-  updateMessageCount();
-  formFeedback.classList.add("success");
-  formFeedback.textContent = `${data.name}, спасибо! Заявка обработана локально. Данные на сервер не отправлялись.`;
+  formFeedback.textContent = "";
+  formFeedback.classList.remove("success");
+}
+
+// №14 / 13. Заменяем старый submit: второго обработчика отправки нет.
+contactForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (sending) return; // Не допускаем повторную заявку, пока Promise ещё pending.
+  const checks = [validateName(), validateEmail(), validatePhone(),
+    validateService(), validateMessage(), validateAgreement()];
+  if (!checks.every(Boolean)) {
+    setState("error", "Проверьте отмеченные поля. Введённые данные сохранены.");
+    contactForm.querySelector(".invalid").focus();
+    return;
+  }
+  // Disabled-поля не входят в FormData: сначала собираем данные, потом блокируем форму.
+  const data = Object.fromEntries(new FormData(contactForm));
+  data.name = data.name.trim();
+  data.email = data.email.trim();
+  data.phone = data.phone.trim().replace(/[\s()-]/g, "");
+  data.message = data.message.trim();
+  const success = sendMode.value === "random" ? Math.random() > 0.3 : sendMode.value === "success";
+  sending = true;
+  formFeedback.textContent = "";
+  setState("loading", "Обрабатываем учебную заявку…");
+  try {
+    const result = await sendForm(success); // await приостанавливает только этот обработчик.
+    console.log("Данные учебной формы:", data);
+    contactForm.reset();
+    clearValidation();
+    updateMessageCount();
+    removeStored("draft");
+    setState("success", `${data.name}, спасибо! ${result}`);
+  } catch (error) {
+    // Не вызываем reset и не удаляем draft — пользователь сможет повторить попытку.
+    setState("error", error.message);
+  } finally {
+    sending = false;
+    sendButton.disabled = false; // Выполняется и при успехе, и при ошибке.
+  }
 });
+// Новое редактирование убирает предыдущий итог, но не прерывает активную обработку.
+contactForm.addEventListener("input", () => { if (!sending) setState(""); });
+contactForm.addEventListener("change", () => { if (!sending) setState(""); });
 
 //============================================================
 //14lab
