@@ -454,6 +454,21 @@ nextReviewButton.addEventListener("click", nextSlide);
 
 renderSlide();
 
+// №14 / 09–10. ID нужен для отмены интервала и защиты от повторного запуска.
+let intervalId = null;
+function startSlider() {
+  if (intervalId !== null) return;
+  intervalId = setInterval(nextSlide, 5000);
+}
+function stopSlider() {
+  clearInterval(intervalId);
+  intervalId = null;
+}
+const reviewsSlider = document.querySelector("#reviews");
+reviewsSlider.addEventListener("mouseenter", stopSlider);
+reviewsSlider.addEventListener("mouseleave", startSlider);
+startSlider();
+
 /* ==========================================
    ЛАБОРАТОРНАЯ РАБОТА №12 (Методы массивов и портфолио)
    ========================================== */
@@ -871,13 +886,26 @@ function searchProjects(items, query = "") {
   );
 }
 
+// №14 / 11. Замыкание хранит один timerId между вызовами.
+// Rest собирает аргументы, Spread передаёт их исходной функции через 300 мс.
+function debounce(fn, delay = 300) {
+  let timerId;
+  const delayed = (...args) => {
+    clearTimeout(timerId);
+    timerId = setTimeout(() => fn(...args), delay);
+  };
+  delayed.cancel = () => clearTimeout(timerId);
+  return delayed;
+}
+const delayedUpdate = debounce(updateProjects, 300);
 searchInput.addEventListener("input", () => {
-  query = searchInput.value;
+  query = searchInput.value; // State меняется сразу, откладываем только отображение.
   limit = 4;
-  updateProjects();
+  delayedUpdate();
 });
 
 clearButton.addEventListener("click", () => {
+  delayedUpdate.cancel(); // Очистка отменяет ожидающий поиск и работает сразу.
   searchInput.value = "";
   query = "";
   limit = 4;
