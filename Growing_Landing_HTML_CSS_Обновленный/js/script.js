@@ -1,24 +1,3 @@
-// Лабораторная №14: Storage хранит строки; ошибки доступа не должны ломать сайт.
-function getStored(key, fallback = "", session = false) {
-  try {
-    const storage = session ? sessionStorage : localStorage;
-    return storage.getItem(key) ?? fallback;
-  } catch (error) { return fallback; }
-}
-function setStored(key, value, session = false) {
-  try {
-    const storage = session ? sessionStorage : localStorage;
-    storage.setItem(key, value);
-  } catch (error) { console.warn("Хранилище недоступно:", key); }
-}
-function removeStored(key) {
-  try { localStorage.removeItem(key); } catch (error) { /* Сайт работает и без Storage. */ }
-}
-function readJSON(key, fallback) {
-  try { return JSON.parse(getStored(key, "null")) ?? fallback; }
-  catch (error) { return fallback; } // Повреждённый JSON заменяем начальным значением.
-}
-
 /* ==========================================
    ЛАБОРАТОРНАЯ РАБОТА №8 (Базовый объект)
    ========================================== */
@@ -337,20 +316,6 @@ renderServices(developer.services);
 const themeButton = document.querySelector(".theme-toggle");
 console.log(themeButton);
 
-// №14 / 03. Один обработчик меняет тему, иконку и сохранённое значение.
-function applyTheme(dark) {
-  document.body.classList.toggle("dark", dark);
-  themeButton.textContent = dark ? "☀" : "☾";
-  themeButton.setAttribute("aria-pressed", String(dark));
-  themeButton.setAttribute("aria-label", dark ? "Включить светлую тему" : "Включить тёмную тему");
-}
-applyTheme(getStored("theme") === "dark");
-themeButton.addEventListener("click", () => {
-  const dark = !document.body.classList.contains("dark");
-  applyTheme(dark);
-  setStored("theme", dark ? "dark" : "light");
-});
-
 // 06. Исследуем FAQ
 const faqQuestions = document.querySelectorAll(".faq-question");
 const faqItems = document.querySelectorAll(".faq-item");
@@ -453,21 +418,6 @@ prevReviewButton.addEventListener("click", prevSlide);
 nextReviewButton.addEventListener("click", nextSlide);
 
 renderSlide();
-
-// №14 / 09–10. ID нужен для отмены интервала и защиты от повторного запуска.
-let intervalId = null;
-function startSlider() {
-  if (intervalId !== null) return;
-  intervalId = setInterval(nextSlide, 5000);
-}
-function stopSlider() {
-  clearInterval(intervalId);
-  intervalId = null;
-}
-const reviewsSlider = document.querySelector("#reviews");
-reviewsSlider.addEventListener("mouseenter", stopSlider);
-reviewsSlider.addEventListener("mouseleave", startSlider);
-startSlider();
 
 /* ==========================================
    ЛАБОРАТОРНАЯ РАБОТА №12 (Методы массивов и портфолио)
@@ -684,19 +634,7 @@ function createProjectCard(project) {
 
   article.appendChild(img);
   article.appendChild(bodyDiv);
-  const heart = document.createElement("button");
-  heart.type = "button";
-  heart.classList.add("favorite-button");
-  heart.textContent = favorites.includes(project.id) ? "♥" : "♡";
-  heart.dataset.projectId = project.id;
-  heart.setAttribute("aria-pressed", String(favorites.includes(project.id)));
-  heart.setAttribute("aria-label", `Избранное: ${project.title}`);
-  heart.addEventListener("click", () => {
-    toggleFavorite(project.id);
-    // Рендер заменяет карточки: возвращаем фокус на кнопку, если карточка осталась.
-    projectsListEl.querySelector(`[data-project-id="${project.id}"]`)?.focus({ preventScroll: true });
-  });
-  bodyDiv.appendChild(heart);
+  bodyDiv.appendChild(createFavoriteButton(project)); // Реализация — в блоке №14 ниже.
 
   return article;
 }
@@ -753,49 +691,12 @@ let technology = "all";
 let sortBy = "default";
 let limit = 4;
 let query = "";
-// №14 / 07–08. Сохраняем ID, а не копии проектов. Неизвестные ID отбрасываем.
-const savedFavorites = readJSON("favorites", []);
-let favorites = Array.isArray(savedFavorites)
-  ? [...new Set(savedFavorites.filter(id => projects.some(project => project.id === id)))] : [];
-let onlyFavorites = false;
-const favoritesButton = document.querySelector("#favorites-toggle");
-const favoritesCount = document.querySelector("#favorites-count");
-function toggleFavorite(id) {
-  if (favorites.includes(id)) favorites = favorites.filter(item => item !== id);
-  else favorites.push(id);
-  setStored("favorites", JSON.stringify(favorites));
-  updateProjects();
-}
-function filterFavorites(items) {
-  return onlyFavorites ? items.filter(project => favorites.includes(project.id)) : items;
-}
-favoritesButton.addEventListener("click", () => {
-  onlyFavorites = !onlyFavorites;
-  favoritesButton.setAttribute("aria-pressed", String(onlyFavorites));
-  limit = 4;
-  updateProjects();
-});
-
 const countEl = document.querySelector("#count");
 const emptyStateEl = document.querySelector("#empty-state");
 const showMoreButton = document.querySelector("#show-more");
 const categoryButtons = document.querySelectorAll(".category");
 const techSelect = document.querySelector("#tech");
 const sortSelect = document.querySelector("#sort");
-
-// №14 / 04. Восстанавливаем только допустимые значения, а не любой текст из Storage.
-function saveFilters() {
-  setStored("filters", JSON.stringify({ category, technology, sortBy }));
-}
-const savedFilters = readJSON("filters", {});
-if (savedFilters && typeof savedFilters === "object") {
-  if ([...categoryButtons].some(btn => btn.dataset.category === savedFilters.category)) category = savedFilters.category;
-  if ([...techSelect.options].some(option => option.value === savedFilters.technology)) technology = savedFilters.technology;
-  if ([...sortSelect.options].some(option => option.value === savedFilters.sortBy)) sortBy = savedFilters.sortBy;
-}
-categoryButtons.forEach(btn => btn.classList.toggle("active", btn.dataset.category === category));
-techSelect.value = technology;
-sortSelect.value = sortBy;
 
 // Задание 12: Обновление счётчика
 function updateCounter(count) {
@@ -807,20 +708,6 @@ function updateCounter(count) {
 function updateEmptyState(items) {
   emptyStateEl.classList.toggle("hidden", items.length > 0);
   showMoreButton.classList.toggle("hidden", limit >= items.length);
-}
-
-// Задание 15: Единая функция обновления интерфейса
-function updateProjects() {
-  const bySearch = searchProjects(projects, query);
-  const byCategory = filterProjects(bySearch, category);
-  const byTech = filterByTechnology(byCategory, technology);
-  const selected = filterFavorites(byTech);
-  const sorted = sortProjects(selected, sortBy);
-  favoritesCount.textContent = favorites.length;
-
-  renderProjects(sorted, limit);
-  updateCounter(sorted.length);
-  updateEmptyState(sorted);
 }
 
 // Задание 13: Увеличение лимита
@@ -863,8 +750,7 @@ sortSelect.addEventListener("change", () => {
 
 showMoreButton.addEventListener("click", showMore);
 
-// Начальный рендер при загрузке страницы
-updateProjects();
+// Первый вывод проектов выполняется в конце №14, после восстановления настроек.
 
 //====================================================
 //ЛАБА 13
@@ -885,33 +771,6 @@ function searchProjects(items, query = "") {
       ),
   );
 }
-
-// №14 / 11. Замыкание хранит один timerId между вызовами.
-// Rest собирает аргументы, Spread передаёт их исходной функции через 300 мс.
-function debounce(fn, delay = 300) {
-  let timerId;
-  const delayed = (...args) => {
-    clearTimeout(timerId);
-    timerId = setTimeout(() => fn(...args), delay);
-  };
-  delayed.cancel = () => clearTimeout(timerId);
-  return delayed;
-}
-const delayedUpdate = debounce(updateProjects, 300);
-searchInput.addEventListener("input", () => {
-  query = searchInput.value; // State меняется сразу, откладываем только отображение.
-  limit = 4;
-  delayedUpdate();
-});
-
-clearButton.addEventListener("click", () => {
-  delayedUpdate.cancel(); // Очистка отменяет ожидающий поиск и работает сразу.
-  searchInput.value = "";
-  query = "";
-  limit = 4;
-  updateProjects();
-  searchInput.focus();
-});
 
 // Задания 06–07: один обработчик формы, без перехода на другую страницу.
 const contactForm = document.querySelector("#contact-form");
@@ -1007,9 +866,6 @@ function validateAgreement() {
 function updateMessageCount() {
   messageCount.textContent = `${messageInput.value.length} / 500`;
 }
-// №14 / 05. Сохраняем только сообщение, без имени, телефона, email и согласия.
-messageInput.value = getStored("draft");
-messageInput.addEventListener("input", () => setStored("draft", messageInput.value));
 messageInput.addEventListener("input", updateMessageCount);
 updateMessageCount();
 
@@ -1113,6 +969,174 @@ formFields.forEach(({ input, validate }) => {
   });
 });
 
+//============================================================
+//14lab
+
+//1.
+const jsonProjects = JSON.stringify(projects);
+const parsed = JSON.parse(jsonProjects);
+console.log(typeof jsonProjects, "\n", parsed.length);
+
+// Лабораторная №14: Storage хранит строки; ошибки доступа не должны ломать сайт.
+function getStored(key, fallback = "", session = false) {
+  try {
+    const storage = session ? sessionStorage : localStorage;
+    return storage.getItem(key) ?? fallback;
+  } catch (error) { return fallback; }
+}
+function setStored(key, value, session = false) {
+  try {
+    const storage = session ? sessionStorage : localStorage;
+    storage.setItem(key, value);
+  } catch (error) { console.warn("Хранилище недоступно:", key); }
+}
+function removeStored(key) {
+  try { localStorage.removeItem(key); } catch (error) { /* Сайт работает и без Storage. */ }
+}
+function readJSON(key, fallback) {
+  try { return JSON.parse(getStored(key, "null")) ?? fallback; }
+  catch (error) { return fallback; } // Повреждённый JSON заменяем начальным значением.
+}
+
+// №14 / 03. Один обработчик меняет тему, иконку и сохранённое значение.
+function applyTheme(dark) {
+  document.body.classList.toggle("dark", dark);
+  themeButton.textContent = dark ? "☀" : "☾";
+  themeButton.setAttribute("aria-pressed", String(dark));
+  themeButton.setAttribute("aria-label", dark ? "Включить светлую тему" : "Включить тёмную тему");
+}
+applyTheme(getStored("theme") === "dark");
+themeButton.addEventListener("click", () => {
+  const dark = !document.body.classList.contains("dark");
+  applyTheme(dark);
+  setStored("theme", dark ? "dark" : "light");
+});
+
+// №14 / 04. Восстанавливаем только допустимые значения, а не любой текст из Storage.
+function saveFilters() {
+  setStored("filters", JSON.stringify({ category, technology, sortBy }));
+}
+const savedFilters = readJSON("filters", {});
+if (savedFilters && typeof savedFilters === "object") {
+  if ([...categoryButtons].some(btn => btn.dataset.category === savedFilters.category)) category = savedFilters.category;
+  if ([...techSelect.options].some(option => option.value === savedFilters.technology)) technology = savedFilters.technology;
+  if ([...sortSelect.options].some(option => option.value === savedFilters.sortBy)) sortBy = savedFilters.sortBy;
+}
+categoryButtons.forEach(btn => {
+  const active = btn.dataset.category === category;
+  btn.classList.toggle("active", active);
+  btn.setAttribute("aria-pressed", String(active));
+});
+techSelect.value = technology;
+sortSelect.value = sortBy;
+
+// №14 / 05. Сохраняем только сообщение, без имени, телефона, email и согласия.
+messageInput.value = getStored("draft");
+messageInput.addEventListener("input", () => setStored("draft", messageInput.value));
+updateMessageCount(); // После восстановления текста обновляем счётчик.
+
+// №14 / 06. SessionStorage относится к вкладке и сохраняется при её перезагрузке.
+const savedVisits = Number(getStored("visits", "0", true));
+const visits = (Number.isSafeInteger(savedVisits) && savedVisits >= 0 ? savedVisits : 0) + 1;
+setStored("visits", String(visits), true);
+document.querySelector("#session-visits").textContent = `Загрузок в этой вкладке: ${visits}`;
+
+// №14 / 07–08. Сохраняем ID, а не копии проектов. Неизвестные ID отбрасываем.
+const savedFavorites = readJSON("favorites", []);
+let favorites = Array.isArray(savedFavorites)
+  ? [...new Set(savedFavorites.filter(id => projects.some(project => project.id === id)))] : [];
+let onlyFavorites = false;
+const favoritesButton = document.querySelector("#favorites-toggle");
+const favoritesCount = document.querySelector("#favorites-count");
+function toggleFavorite(id) {
+  if (favorites.includes(id)) favorites = favorites.filter(item => item !== id);
+  else favorites.push(id);
+  setStored("favorites", JSON.stringify(favorites));
+  updateProjects();
+}
+function filterFavorites(items) {
+  return onlyFavorites ? items.filter(project => favorites.includes(project.id)) : items;
+}
+favoritesButton.addEventListener("click", () => {
+  onlyFavorites = !onlyFavorites;
+  favoritesButton.setAttribute("aria-pressed", String(onlyFavorites));
+  limit = 4;
+  updateProjects();
+});
+
+// №14 / 07. Создание кнопки избранного для старой функции карточки.
+function createFavoriteButton(project) {
+  const heart = document.createElement("button");
+  heart.type = "button";
+  heart.classList.add("favorite-button");
+  heart.textContent = favorites.includes(project.id) ? "♥" : "♡";
+  heart.dataset.projectId = project.id;
+  heart.setAttribute("aria-pressed", String(favorites.includes(project.id)));
+  heart.setAttribute("aria-label", `Избранное: ${project.title}`);
+  heart.addEventListener("click", () => {
+    toggleFavorite(project.id);
+    // Рендер заменяет карточки: возвращаем фокус на кнопку, если карточка осталась.
+    projectsListEl.querySelector(`[data-project-id="${project.id}"]`)?.focus({ preventScroll: true });
+  });
+  return heart;
+}
+
+// Задание 15: Единая функция обновления интерфейса
+function updateProjects() {
+  const bySearch = searchProjects(projects, query);
+  const byCategory = filterProjects(bySearch, category);
+  const byTech = filterByTechnology(byCategory, technology);
+  const selected = filterFavorites(byTech);
+  const sorted = sortProjects(selected, sortBy);
+  favoritesCount.textContent = favorites.length;
+
+  renderProjects(sorted, limit);
+  updateCounter(sorted.length);
+  updateEmptyState(sorted);
+}
+
+// №14 / 09–10. ID нужен для отмены интервала и защиты от повторного запуска.
+let intervalId = null;
+function startSlider() {
+  if (intervalId !== null) return;
+  intervalId = setInterval(nextSlide, 5000);
+}
+function stopSlider() {
+  clearInterval(intervalId);
+  intervalId = null;
+}
+const reviewsSlider = document.querySelector("#reviews");
+reviewsSlider.addEventListener("mouseenter", stopSlider);
+reviewsSlider.addEventListener("mouseleave", startSlider);
+startSlider();
+
+// №14 / 11. Замыкание хранит один timerId между вызовами.
+// Rest собирает аргументы, Spread передаёт их исходной функции через 300 мс.
+function debounce(fn, delay = 300) {
+  let timerId;
+  const delayed = (...args) => {
+    clearTimeout(timerId);
+    timerId = setTimeout(() => fn(...args), delay);
+  };
+  delayed.cancel = () => clearTimeout(timerId);
+  return delayed;
+}
+const delayedUpdate = debounce(updateProjects, 300);
+searchInput.addEventListener("input", () => {
+  query = searchInput.value; // State меняется сразу, откладываем только отображение.
+  limit = 4;
+  delayedUpdate();
+});
+
+clearButton.addEventListener("click", () => {
+  delayedUpdate.cancel(); // Очистка отменяет ожидающий поиск и работает сразу.
+  searchInput.value = "";
+  query = "";
+  limit = 4;
+  updateProjects();
+  searchInput.focus();
+});
+
 // №14 / 12. Это локальная имитация: Promise завершается через две секунды.
 // success передаётся явно, поэтому оба сценария легко воспроизвести на защите.
 function sendForm(success = true) {
@@ -1195,16 +1219,5 @@ contactForm.addEventListener("submit", async (event) => {
 contactForm.addEventListener("input", () => { if (!sending) setState(""); });
 contactForm.addEventListener("change", () => { if (!sending) setState(""); });
 
-//============================================================
-//14lab
-
-//1.
-const jsonProjects = JSON.stringify(projects);
-const parsed = JSON.parse(jsonProjects);
-console.log(typeof jsonProjects, "\n", parsed.length);
-
-// №14 / 06. SessionStorage относится к вкладке и сохраняется при её перезагрузке.
-const savedVisits = Number(getStored("visits", "0", true));
-const visits = (Number.isSafeInteger(savedVisits) && savedVisits >= 0 ? savedVisits : 0) + 1;
-setStored("visits", String(visits), true);
-document.querySelector("#session-visits").textContent = `Загрузок в этой вкладке: ${visits}`;
+// №14 / 15. Все ссылки и State готовы: теперь можно строить карточки.
+updateProjects();
