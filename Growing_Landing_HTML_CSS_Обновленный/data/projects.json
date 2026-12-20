@@ -1,0 +1,166 @@
+[
+  {
+    "id": 1,
+    "title": "Creative Studio",
+    "description": "Адаптивный лендинг дизайн-студии с плавной сеткой и акцентами.",
+    "category": "landing",
+    "technologies": [
+      "HTML",
+      "CSS"
+    ],
+    "rating": 5,
+    "year": 2024,
+    "image": "images/project-01.jpg"
+  },
+  {
+    "id": 2,
+    "title": "Eco Coffee House",
+    "description": "Промо-страница кофейни с интерактивным меню и расписанием.",
+    "category": "landing",
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "rating": 4,
+    "year": 2025,
+    "image": "images/project-02.jpg"
+  },
+  {
+    "id": 3,
+    "title": "Bishkek Run Club",
+    "description": "Лендинг бегового сообщества с расписанием стартов и маршрутами.",
+    "category": "landing",
+    "technologies": [
+      "HTML",
+      "CSS"
+    ],
+    "rating": 4,
+    "year": 2024,
+    "image": "images/project-03.jpg"
+  },
+  {
+    "id": 4,
+    "title": "Nova Architecture",
+    "description": "Минималистичная презентация архитектурного бюро.",
+    "category": "landing",
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "rating": 5,
+    "year": 2026,
+    "image": "images/project-04.jpg"
+  },
+  {
+    "id": 5,
+    "title": "Urban Sneakers",
+    "description": "Интернет-магазин кроссовок с фильтрацией размеров и корзиной.",
+    "category": "shop",
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "rating": 5,
+    "year": 2025,
+    "image": "images/project-05.jpg"
+  },
+  {
+    "id": 6,
+    "title": "KeyCraft Store",
+    "description": "Магазин кастомных механических клавиатур и свитчей.",
+    "category": "shop",
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "rating": 5,
+    "year": 2026,
+    "image": "images/project-06.jpg"
+  },
+  {
+    "id": 7,
+    "title": "Nomad Gear",
+    "description": "Каталог туристического снаряжения для горных походов.",
+    "category": "shop",
+    "technologies": [
+      "HTML",
+      "CSS"
+    ],
+    "rating": 3,
+    "year": 2023,
+    "image": "images/project-07.jpg"
+  },
+  {
+    "id": 8,
+    "title": "BookShelf Market",
+    "description": "Онлайн-витрина технической литературы с подборками.",
+    "category": "shop",
+    "technologies": [
+      "HTML",
+      "CSS"
+    ],
+    "rating": 4,
+    "year": 2025,
+    "image": "images/project-08.jpg"
+  },
+  {
+    "id": 9,
+    "title": "TaskFlow Board",
+    "description": "Канбан-доска для командной разработки и трекинга задач.",
+    "category": "app",
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "rating": 5,
+    "year": 2026,
+    "image": "images/project-09.jpg"
+  },
+  {
+    "id": 10,
+    "title": "Weather Pulse",
+    "description": "Веб-приложение прогноза погоды по городам с графиками.",
+    "category": "app",
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "rating": 4,
+    "year": 2024,
+    "image": "images/project-10.jpg"
+  },
+  {
+    "id": 11,
+    "title": "Habit Tracker",
+    "description": "Трекер ежедневных привычек и статистики прогресса.",
+    "category": "app",
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "rating": 4,
+    "year": 2025,
+    "image": "images/project-11.jpg"
+  },
+  {
+    "id": 12,
+    "title": "CodeTimer CLI Web",
+    "description": "Таймер фокус-сессий для программистов с отчётами.",
+    "category": "app",
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "rating": 3,
+    "year": 2023,
+    "image": "images/project-12.jpg"
+  }
+]

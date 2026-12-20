@@ -1930,3 +1930,20 @@ body.dark .project-tag {
 .contact-form :disabled { opacity: .65; cursor: wait; }
 body.dark .header-cta { background: var(--accent); color: white; }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+/* №15: статусы загрузки и сетка Blog сохраняют визуальный стиль портфолио. */
+.load-status { padding: 1rem; border: 1px solid var(--border); border-radius: .7rem; color: var(--muted); line-height: 1.6; }
+.load-status[data-state="error"] { color: #a72c39; border-color: currentColor; }
+body.dark .load-status[data-state="error"] { color: #ffaaaa; }
+.blog-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
+.blog-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; min-width: 0; overflow-wrap: anywhere; }
+.blog-card h3 { margin: 0; font-size: 1.15rem; line-height: 1.5; }
+.blog-card p { margin: 0; color: var(--muted); line-height: 1.7; }
+.blog-card > .button { margin-top: auto; align-self: flex-start; }
+.blog-byline { font-weight: 700; }
+.blog-comments { width: 100%; border-top: 1px solid var(--border); padding-top: 1rem; }
+.blog-comments article { margin-block: 1rem; }
+.blog-comments h4 { margin: 0 0 .5rem; }
+.nav { gap: 1.1rem; }
+@media (max-width: 65rem) { .blog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 40rem) { .blog-grid { grid-template-columns: 1fr; } }

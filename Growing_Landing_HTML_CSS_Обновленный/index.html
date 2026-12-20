@@ -10,7 +10,7 @@
     <title>Growing Landing — портфолио</title>
     <!-- Убедись, что путь к CSS указан правильно (у тебя может быть просто href="style.css") -->
     <link rel="stylesheet" href="css/styles.css" />
-    <script src="js/script.js" defer></script>
+    <script type="module" src="./js/main.js"></script>
   </head>
   <body>
     <header class="header" id="top">
@@ -28,7 +28,7 @@
         ></label>
         <nav class="nav" aria-label="Основная навигация">
           <a href="#about">Обо мне</a><a href="#services">Услуги</a
-          ><a href="#projects">Проекты</a><a href="#contact">Контакты</a>
+          ><a href="#projects">Проекты</a><a href="#blog">Blog</a><a href="#contact">Контакты</a>
         </nav>
         <button
           class="theme-toggle"
@@ -45,6 +45,7 @@
     </header>
 
     <main>
+      <p id="app-status" class="container load-status" role="alert" hidden></p>
       <section class="hero container" aria-labelledby="hero-title">
         <div class="hero-copy">
           <div class="eyebrow">
@@ -183,90 +184,19 @@
               форму.
             </p>
           </div>
-          <!-- Задание 12: Статичные карточки удалены, контейнер готов -->
+          <p id="services-status" class="load-status" role="status" aria-live="polite">Загружаем данные…</p>
+<button id="services-retry" class="button button-outline" type="button" hidden>Повторить загрузку</button>
+<div id="services-content" hidden>
+<!-- Задание 12: Статичные карточки удалены, контейнер готов -->
           <div class="cards" id="services-list">
             <!-- JS сгенерирует сюда 4 карточки услуг -->
           </div>
         </div>
-      </section>
 
-      <!-- <section class="section container" id="projects">
-        <div class="section-heading">
-          <div>
-            <p class="section-label">03 / Портфолио</p>
-            <h2>Избранные <em>проекты.</em></h2>
-          </div>
-          <p class="section-intro">
-            На лекциях №13–14 научимся создавать карточки из объектов,
-            фильтровать их и искать по названию.
-          </p>
-        </div>
-        <div
-          class="portfolio-controls"
-          aria-label="Будущие инструменты портфолио"
-        >
-          <div class="portfolio-filters" id="project-filters">
-            <button
-              type="button"
-              class="filter-button is-selected"
-              data-category="all"
-            >
-              Все
-            </button>
-            <button type="button" class="filter-button" data-category="landing">
-              Лендинги
-            </button>
-            <button type="button" class="filter-button" data-category="app">
-              Приложения
-            </button>
-            <button
-              type="button"
-              class="filter-button"
-              data-category="portfolio"
-            >
-              Портфолио
-            </button>
-          </div>
-          <label class="search-field" for="project-search"
-            ><span>Поиск</span
-            ><input
-              id="project-search"
-              type="search"
-              placeholder="Поиск по названию (лекция №14)"
-          /></label>
-        </div>
-        <div class="projects-grid" id="projects-list">
-          <article class="project-card project-lilac">
-            <div class="project-art">
-              <span class="art-window"><i></i><i></i><i></i><b></b><b></b></span
-              ><span class="art-big">01</span>
-            </div>
-            <div class="project-meta">
-              <div>
-                <h3>Creative Studio</h3>
-                <p>Лендинг • HTML / CSS</p>
-              </div>
-              <span>↗</span>
-            </div>
-          </article>
-          <article class="project-card project-mint">
-            <div class="project-art">
-              <span class="art-window"><i></i><i></i><i></i><b></b><b></b></span
-              ><span class="art-big">02</span>
-            </div>
-            <div class="project-meta">
-              <div>
-                <h3>Digital Space</h3>
-                <p>Портфолио • Responsive</p>
-              </div>
-              <span>↗</span>
-            </div>
-          </article>
-        </div>
-        <p class="projects-count" id="projects-count">
-          Пока показаны 2 учебных проекта
-        </p>
-      </section> -->
+</div>
+</section>
+
+
       <section class="section container" id="projects">
         <div class="section-heading">
           <div>
@@ -279,7 +209,10 @@
           </p>
         </div>
 
-        <div
+        <p id="projects-status" class="load-status" role="status" aria-live="polite">Загружаем данные…</p>
+<button id="projects-retry" class="button button-outline" type="button" hidden>Повторить загрузку</button>
+<div id="projects-content" hidden>
+<div
           class="portfolio-controls"
           aria-label="Инструменты фильтрации и сортировки"
         >
@@ -361,7 +294,9 @@
             Показать ещё
           </button>
         </div>
-      </section>
+
+</div>
+</section>
       <section class="section section-soft" id="statistics">
         <div class="container">
           <div class="section-heading">
@@ -463,10 +398,13 @@
               <h2>Что говорят <em>обо мне.</em></h2>
             </div>
             <p class="section-intro">
-              Подготовленный HTML-блок. На лекции №11 превратим его в слайдер.
+              Отзывы загружаются из JSON и переключаются автоматически.
             </p>
           </div>
-          <div class="review-card" id="review-card">
+          <p id="reviews-status" class="load-status" role="status" aria-live="polite">Загружаем данные…</p>
+<button id="reviews-retry" class="button button-outline" type="button" hidden>Повторить загрузку</button>
+<div id="reviews-content" hidden>
+<div class="review-card" id="review-card">
             <div class="review-stars" aria-label="Пять звёзд">★★★★★</div>
             <blockquote id="review-text">
               «Аккуратный адаптивный сайт и приятный интерфейс. Отличная учебная
@@ -500,7 +438,9 @@
             </div>
           </div>
         </div>
-      </section>
+
+</div>
+</section>
 
       <section class="section container greeting-section" id="greeting-section">
         <div class="greeting-card">
@@ -523,7 +463,7 @@
                 Поздороваться ↗
               </button>
             </div>
-            <small>Активируем с помощью функций на лекции №12.</small>
+            <small>Введите имя для персонального приветствия.</small>
           </div>
         </div>
       </section>
@@ -667,6 +607,19 @@
             <p id="form-feedback" role="status" aria-live="polite"></p>
           </form>
         </div>
+      </section>
+
+      <section class="section container" id="blog" aria-labelledby="blog-title">
+        <div class="section-heading"><div><p class="section-label">09 / Blog</p><h2 id="blog-title">Идеи и <em>публикации.</em></h2></div><p class="section-intro">Публикации и комментарии учебного сервиса JSONPlaceholder.</p></div>
+        <div class="portfolio-controls">
+          <label class="search-field" for="blog-search"><span>Поиск по заголовку</span><input id="blog-search" type="search" placeholder="Введите часть заголовка"></label>
+          <label class="select-field" for="blog-author"><span>Автор</span><select id="blog-author"><option value="all">Все авторы</option></select></label>
+        </div>
+        <p id="blog-count" role="status" aria-live="polite"></p>
+        <p id="blog-status" class="load-status" role="status" aria-live="polite">Загружаем публикации…</p>
+        <button id="blog-retry" type="button" class="button button-outline" hidden>Повторить загрузку Blog</button>
+        <div id="blog-list" class="blog-grid" hidden></div>
+        <div class="projects-more"><button id="blog-more" type="button" class="button button-outline" hidden>Показать ещё публикации</button></div>
       </section>
     </main>
     <footer class="footer">
